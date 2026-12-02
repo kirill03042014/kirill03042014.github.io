@@ -125,10 +125,20 @@
   .file-upload-wrapper input[type=file] { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 2; }
   .file-upload-btn { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--btn-bg); color: #00ffc8; border: 1px dashed rgba(0,255,200,0.4); border-radius: 16px; padding: 16px; font-weight: 600; font-family: 'Oswald', sans-serif; text-transform: uppercase; cursor: pointer; transition: all 0.2s; text-align: center; pointer-events: none; }
   .file-upload-wrapper:hover .file-upload-btn { background: rgba(0,255,200,0.1); border-color: #00ffc8; }
-  .toast-message { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8); background: var(--glass-bg); border: 2px solid #00ffc8; border-radius: 24px; padding: 30px 40px; color: #00ffc8; font-family: 'Oswald', sans-serif; font-size: 1.6em; text-transform: uppercase; z-index: 5000; box-shadow: 0 0 60px rgba(0,255,200,0.5), inset 0 1px 0 rgba(255,255,255,0.3); opacity: 0; pointer-events: none; transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); text-align: center; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); letter-spacing: 2px; max-width: 90%; }
-  .toast-message.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
   .auto-save-indicator { position: fixed; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(0,255,200,0.2); color: #00ffc8; padding: 8px 16px; border-radius: 20px; font-size: 12px; z-index: 3000; opacity: 0; transition: opacity 0.3s; pointer-events: none; }
   .auto-save-indicator.show { opacity: 1; }
+  .debug-log { width: 100%; height: 250px; background: var(--input-bg); color: var(--text-main); border: 1px solid var(--glass-border); padding: 12px; font-size: 11px; border-radius: 14px; font-family: monospace; overflow-y: auto; white-space: pre-wrap; line-height: 1.4; margin-bottom: 15px; }
+  .debug-log .ok { color: #00ffc8; }
+  .debug-log .err { color: #ff0066; }
+  .debug-log .warn { color: #ffaa00; }
+  .toggle-switch { display: flex; align-items: center; justify-content: space-between; background: var(--input-bg); padding: 15px; border-radius: 14px; border: 1px solid var(--glass-border); margin-bottom: 15px; }
+  .toggle-label { font-weight: 500; color: var(--text-main); }
+  .switch { position: relative; display: inline-block; width: 50px; height: 28px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #334155; transition: .4s; border-radius: 34px; }
+  .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+  input:checked + .slider { background-color: #00ffc8; }
+  input:checked + .slider:before { transform: translateX(22px); }
 </style>
 </head>
 <body>
@@ -165,11 +175,9 @@
         <option value="Нижний Новгород">Нижний Новгород</option>
         <option value="Киров">Киров</option>
         <option value="Уфа">Уфа (Башкортостан)</option>
-        <option value="Самара">Самара</option>
-        <option value="Екатеринбург">Екатеринбург</option>
-        <option value="Краснодар">Краснодар</option>
+        <option value="Другое">Другой город</option>
       </select>
-      <input type="text" id="searchInput" placeholder="🔍 Умный поиск: название, теги, описание..." style="flex: 2; margin-bottom: 0;" autocomplete="off">
+      <input type="text" id="searchInput" placeholder="🔍 Умный поиск..." style="flex: 2; margin-bottom: 0;" autocomplete="off">
     </div>
 
     <div class="panel glass">
@@ -177,7 +185,7 @@
       <div id="addForm" class="hidden" style="margin-top:15px;">
         <label>Название *</label><input type="text" id="inName" placeholder="Название места" maxlength="100">
         <label>Описание *</label><textarea id="inDesc" placeholder="Подробное описание" maxlength="2000"></textarea>
-        <label>Теги (через запятую)</label><input type="text" id="inTags" placeholder="заброшка, лес, туннель, крыша">
+        <label>Теги (через запятую)</label><input type="text" id="inTags" placeholder="заброшка, лес, туннель">
         <label>Фото</label>
         <div class="file-upload-wrapper">
           <input type="file" id="inFile" accept="image/*">
@@ -199,13 +207,12 @@
                 <option value="Нижний Новгород">Нижний Новгород</option>
                 <option value="Киров">Киров</option>
                 <option value="Уфа">Уфа (Башкортостан)</option>
-                <option value="Другое">Другой город (укажите в описании)</option>
+                <option value="Другое">Другой город</option>
             </select>
           </div>
           <div>
               <label>Координаты</label>
               <input type="text" id="inCoords" placeholder="56.152594, 47.207843">
-              <div style="font-size: 11px; color: var(--text-desc); margin-top: 5px; padding-left: 5px;">💡 Укажите координаты с точностью до ~100 метров</div>
           </div>
         </div>
         <button id="saveBtn" type="button"><i data-lucide="save"></i> Сохранить</button>
@@ -215,8 +222,9 @@
   </div>
 </div>
 
-<!-- Модальные окна (без изменений в структуре, только логика обновлена) -->
-<div class="auto-save-indicator" id="autoSaveIndicator">💾 Обновление...</div>
+<div class="auto-save-indicator" id="autoSaveIndicator">💾 Оффлайн-режим: сохранено</div>
+
+<!-- Модальные окна -->
 <div class="modal-overlay hidden" id="detailModal">
   <div class="modal-content">
     <div class="detail-header" id="detailHeader"><img id="detailImg" src=""><button class="detail-close" id="closeDetailBtn"><i data-lucide="x"></i></button></div>
@@ -239,13 +247,30 @@
     <h3 style="color: var(--text-title); margin-bottom: 20px; text-align: center; font-family: 'Oswald'; text-transform: uppercase;">Настройки</h3>
     <label style="margin-bottom: 5px; display:block;">Прозрачность стекла</label>
     <input type="range" id="glassSlider" min="0.1" max="0.9" step="0.05" value="0.4" style="margin-bottom: 20px;">
-    <button id="closeSettingsBtn" type="button" class="btn-toggle glass">Закрыть</button>
+    
+    <div class="toggle-switch">
+      <span class="toggle-label">Автообновление и Оффлайн (2 мин)</span>
+      <label class="switch"><input type="checkbox" id="autoSaveToggle"><span class="slider"></span></label>
+    </div>
+    <p style="font-size: 12px; color: var(--text-desc); margin-bottom: 15px; text-align: center;">Автоматически сохраняет данные для работы без интернета</p>
+    
+    <button id="diagnosticsBtn" class="btn-toggle glass" style="margin-bottom: 15px; width: 100%;"><i data-lucide="activity"></i> Диагностика (Логи ошибок)</button>
+    
+    <button id="closeSettingsBtn" type="button" class="btn-toggle glass" style="width: 100%;">Закрыть</button>
+  </div>
+</div>
+
+<div class="modal-overlay hidden" id="diagnosticsModal">
+  <div class="small-modal-content" style="max-width: 600px;">
+    <h3 style="color: var(--text-title); margin-bottom: 20px; text-align: center; font-family: 'Oswald'; text-transform: uppercase;">📊 Диагностика сайта</h3>
+    <div id="diagnosticsLog" class="debug-log"></div>
+    <button id="closeDiagnosticsBtn" type="button" class="btn-toggle glass" style="width: 100%;">Закрыть</button>
   </div>
 </div>
 
 <div class="modal-overlay hidden" id="profileModal">
   <div class="small-modal-content">
-    <h3 style="color: var(--text-title); margin-bottom: 20px; text-align: center; font-family: 'Oswald'; text-transform: uppercase;" id="profileTitle">Вход</h3>
+    <h3 style="color: var(--text-title); margin-bottom: 20px; text-align: center; font-family: 'Oswald'; text-transform: uppercase;">Вход</h3>
     <div id="loginSection">
       <input type="text" id="loginNickname" placeholder="Ник" autocomplete="username">
       <input type="password" id="loginPassword" placeholder="Пароль" autocomplete="current-password">
@@ -260,9 +285,9 @@
     </div>
     <div id="loggedInSection" class="hidden">
       <p id="userGreeting" style="text-align:center; margin-bottom:20px; font-weight:bold; color:#00ffc8; font-size: 1.1em;"></p>
-      <button id="logoutBtn" type="button" style="border-color: #ffaa00; color: #ffaa00; background: rgba(255,170,0,0.05);">Выйти</button>
+      <button id="logoutBtn" type="button" style="border-color: #ffaa00; color: #ffaa00; background: rgba(255,170,0,0.05); width:100%">Выйти</button>
     </div>
-    <button id="closeProfileBtn" type="button" class="btn-toggle glass" style="margin-top:20px;">Закрыть</button>
+    <button id="closeProfileBtn" type="button" class="btn-toggle glass" style="margin-top:20px; width:100%">Закрыть</button>
   </div>
 </div>
 
@@ -294,7 +319,19 @@ let isLightTheme = localStorage.getItem('cheb_theme') === 'light';
 let currentUser = safeParse(localStorage.getItem('cheb_current_user'));
 let editingPlaceId = null, currentDetailPlaceId = null, uploadedPhotoUrl = '';
 let likedPlaces = safeParse(localStorage.getItem('cheb_liked_places')) || {};
-let viewHistory = safeParse(localStorage.getItem('cheb_view_history')) || []; // Для умных рекомендаций
+let viewHistory = safeParse(localStorage.getItem('cheb_view_history')) || [];
+
+// === ДИАГНОСТИКА И ЛОГИ ===
+const debugLogs = [];
+function addLog(msg, type = '') {
+  const time = new Date().toLocaleTimeString();
+  const entry = `[${time}] ${msg}`;
+  debugLogs.push({ text: entry, type });
+  if (debugLogs.length > 150) debugLogs.shift();
+  console.log(`[${type.toUpperCase()}] ${msg}`);
+}
+window.addEventListener('error', function(e) { addLog(`JS ОШИБКА: ${e.message} в ${e.filename}:${e.lineno}`, 'err'); });
+window.addEventListener('unhandledrejection', function(e) { addLog(`Promise ОШИБКА: ${e.reason}`, 'err'); });
 
 function safeParse(str) { try { return JSON.parse(str); } catch { return null; } }
 function esc(s) { if (s === null || s === undefined) return ''; return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
@@ -311,13 +348,13 @@ function parseCoords(str) {
 }
 
 function updateAvatar() {
+  const btn = document.getElementById('avatarBtn');
   if (currentUser) {
-    document.getElementById('avatarBtn').classList.remove('guest'); 
-    document.getElementById('avatarBtn').innerText = (currentUser.nickname || '?').charAt(0).toUpperCase();
+    btn.classList.remove('guest'); 
+    btn.innerText = (currentUser.nickname || '?').charAt(0).toUpperCase();
     document.getElementById('banlistBtn').style.display = isAdmin() ? 'flex' : 'none';
   } else {
-    document.getElementById('avatarBtn').classList.add('guest'); 
-    document.getElementById('avatarBtn').innerText = '?'; 
+    btn.classList.add('guest'); btn.innerText = '?'; 
     document.getElementById('banlistBtn').style.display = 'none';
   }
 }
@@ -335,9 +372,7 @@ function checkAuthBeforeAction(action) {
 // ===== ЗАГРУЗКА ФОТО =====
 document.addEventListener('DOMContentLoaded', () => {
   const fileInput = document.getElementById('inFile');
-  if (fileInput) {
-    fileInput.addEventListener('change', function() { uploadPhoto(this); });
-  }
+  if (fileInput) fileInput.addEventListener('change', function() { uploadPhoto(this); });
 });
 
 async function uploadPhoto(input) {
@@ -350,14 +385,12 @@ async function uploadPhoto(input) {
       const reader = new FileReader();
       reader.readAsDataURL(file);
       reader.onload = (e) => {
-        const img = new Image();
-        img.src = e.target.result;
+        const img = new Image(); img.src = e.target.result;
         img.onload = () => {
           const canvas = document.createElement('canvas');
           const MAX_WIDTH = 800;
           const scale = Math.min(MAX_WIDTH / img.width, 1);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
+          canvas.width = img.width * scale; canvas.height = img.height * scale;
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           canvas.toBlob((blob) => {
@@ -374,11 +407,13 @@ async function uploadPhoto(input) {
     uploadedPhotoUrl = `${APPWRITE_ENDPOINT}/storage/buckets/${STORAGE_BUCKET_ID}/files/${response.$id}/view?project=${APPWRITE_PROJECT_ID}`;
     document.getElementById('inPhotos').value = uploadedPhotoUrl;
     btnText.innerHTML = '✅ Фото готово!';
+    addLog('Фото успешно загружено', 'ok');
   } catch (e) {
     console.error('✗ ОШИБКА:', e);
     alert('Ошибка загрузки фото: ' + e.message);
     btnText.innerHTML = '❌ Ошибка';
     input.value = '';
+    addLog(`Ошибка загрузки фото: ${e.message}`, 'err');
   }
 }
 
@@ -411,8 +446,8 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
     updateAvatar(); 
     document.getElementById('profileModal').classList.remove('active'); 
     setTimeout(() => document.getElementById('profileModal').classList.add('hidden'), 300); 
-    render(); 
-    return; 
+    addLog('Админ вошел в систему', 'ok');
+    render(); return; 
   }
   try {
     const res = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [Query.limit(200)]);
@@ -424,8 +459,9 @@ document.getElementById('loginBtn').addEventListener('click', async () => {
     updateAvatar(); 
     document.getElementById('profileModal').classList.remove('active'); 
     setTimeout(() => document.getElementById('profileModal').classList.add('hidden'), 300); 
+    addLog(`Пользователь ${nick} вошел в систему`, 'ok');
     render();
-  } catch (e) { alert('Ошибка входа: ' + e.message); }
+  } catch (e) { alert('Ошибка входа: ' + e.message); addLog(`Ошибка входа: ${e.message}`, 'err'); }
 });
 
 document.getElementById('registerBtn').addEventListener('click', async () => {
@@ -439,13 +475,14 @@ document.getElementById('registerBtn').addEventListener('click', async () => {
     currentUser = { nickname: nick, is_admin: false, id: newUser.$id, is_banned: 'false', ban_type: 'none', ban_until: '0' };
     localStorage.setItem('cheb_current_user', JSON.stringify(currentUser)); updateAvatar(); 
     document.getElementById('profileModal').classList.remove('active'); setTimeout(() => document.getElementById('profileModal').classList.add('hidden'), 300); 
+    addLog(`Зарегистрирован новый пользователь: ${nick}`, 'ok');
     render();
-  } catch (e) { alert('Ошибка регистрации: ' + e.message); }
+  } catch (e) { alert('Ошибка регистрации: ' + e.message); addLog(`Ошибка регистрации: ${e.message}`, 'err'); }
 });
 
 document.getElementById('logoutBtn').addEventListener('click', () => { currentUser = null; localStorage.removeItem('cheb_current_user'); updateAvatar(); document.getElementById('profileModal').classList.remove('active'); setTimeout(() => document.getElementById('profileModal').classList.add('hidden'), 300); render(); });
 
-// === НАСТРОЙКИ И ТЕМА ===
+// === НАСТРОЙКИ, ДИАГНОСТИКА И ОФФЛАЙН ===
 document.getElementById('settingsBtn').addEventListener('click', () => { document.getElementById('settingsModal').classList.remove('hidden'); document.getElementById('settingsModal').classList.add('active'); });
 document.getElementById('closeSettingsBtn').addEventListener('click', () => { document.getElementById('settingsModal').classList.remove('active'); setTimeout(() => document.getElementById('settingsModal').classList.add('hidden'), 300); });
 document.getElementById('glassSlider').addEventListener('input', (e) => { const v = e.target.value; document.documentElement.style.setProperty('--glass-opacity', v); localStorage.setItem('cheb_glass_opacity', v); });
@@ -456,11 +493,51 @@ document.getElementById('themeToggle').addEventListener('click', () => {
   refreshIcons();
 });
 
+// Автообновление и Оффлайн
+let autoSaveEnabled = localStorage.getItem('cheb_auto_save') === 'true';
+let autoSaveInterval = null;
+const autoSaveToggle = document.getElementById('autoSaveToggle');
+autoSaveToggle.checked = autoSaveEnabled;
+
+autoSaveToggle.addEventListener('change', (e) => { 
+  autoSaveEnabled = e.target.checked; 
+  localStorage.setItem('cheb_auto_save', autoSaveEnabled); 
+  if (autoSaveEnabled) startAutoSave(); else stopAutoSave(); 
+});
+
+function startAutoSave() {
+  if (autoSaveInterval) clearInterval(autoSaveInterval);
+  autoSaveInterval = setInterval(async () => {
+    if (navigator.onLine && autoSaveEnabled) {
+      const indicator = document.getElementById('autoSaveIndicator');
+      indicator.classList.add('show');
+      await loadData(true); // true = фоновая загрузка
+      setTimeout(() => indicator.classList.remove('show'), 2000);
+    }
+  }, 120000); // 2 минуты
+}
+function stopAutoSave() { if (autoSaveInterval) { clearInterval(autoSaveInterval); autoSaveInterval = null; } }
+
+// Диагностика
+document.getElementById('diagnosticsBtn').addEventListener('click', () => {
+  const logEl = document.getElementById('diagnosticsLog');
+  logEl.innerHTML = debugLogs.map(l => {
+    const cls = l.type === 'ok' ? 'ok' : l.type === 'err' ? 'err' : l.type === 'warn' ? 'warn' : '';
+    return `<div class="${cls}">${esc(l.text)}</div>`;
+  }).join('') || '<div style="color:var(--text-desc)">Логи пусты. Ошибок не обнаружено.</div>';
+  document.getElementById('diagnosticsModal').classList.remove('hidden');
+  document.getElementById('diagnosticsModal').classList.add('active');
+});
+document.getElementById('closeDiagnosticsBtn').addEventListener('click', () => {
+  document.getElementById('diagnosticsModal').classList.remove('active');
+  setTimeout(() => document.getElementById('diagnosticsModal').classList.add('hidden'), 300);
+});
+
 // === КАРТА ===
 document.getElementById('mapBtn').addEventListener('click', () => { 
   document.getElementById('mapModal').classList.remove('hidden'); document.getElementById('mapModal').classList.add('active'); document.body.style.overflow = 'hidden'; 
   if (!map) {
-    map = L.map('map').setView([55.75, 37.61], 5); // Центр России по умолчанию
+    map = L.map('map').setView([55.75, 37.61], 5);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
   }
   setTimeout(() => { map.invalidateSize(); updateMarkers(); }, 150); 
@@ -469,7 +546,7 @@ function closeMap() { document.getElementById('mapModal').classList.remove('acti
 document.getElementById('closeMapBtn').addEventListener('click', closeMap);
 function locateUser() {
   if (!navigator.geolocation) return alert('Геолокация не поддерживается');
-  navigator.geolocation.getCurrentPosition((pos) => { map.setView([pos.coords.latitude, pos.coords.longitude], 15); L.marker([pos.coords.latitude, pos.coords.longitude]).addTo(map).bindPopup("<b>Вы здесь</b>").openPopup(); }, () => { alert('Не удалось определить местоположение.'); });
+  navigator.geolocation.getCurrentPosition((pos) => { map.setView([pos.coords.latitude, pos.coords.longitude], 15); L.marker([pos.coords.latitude, pos.coords.longitude]).addTo(map).bindPopup("<b>Вы здесь</b>").openPopup(); }, () => { alert('Не удалось определить местоположение.'); addLog('Ошибка геолокации', 'err'); });
 }
 function updateMarkers() {
   if (!map) return;
@@ -501,12 +578,10 @@ function getFilteredPlaces() {
   let list = places.filter(p => p.is_archived !== 'true' && p.is_banned !== 'true');
   const selectedCity = document.getElementById('filterCity').value;
 
-  // 1. Фильтр по городу (если выбран не "Вся Россия")
   if (selectedCity !== 'all') {
     list = list.filter(p => p.city === selectedCity);
   }
 
-  // 2. Умный текстовый поиск (ищет в названии, описании, тегах и даже в названии города)
   if (searchQuery) {
     const q = searchQuery.toLowerCase();
     list = list.filter(p => {
@@ -518,7 +593,6 @@ function getFilteredPlaces() {
     });
   }
 
-  // 3. Сортировка в зависимости от вкладки
   if (currentTab === 'new') {
     list = [...list].sort((a, b) => new Date(b.$createdAt || 0) - new Date(a.$createdAt || 0));
   } else if (currentTab === 'recommendations') {
@@ -529,14 +603,10 @@ function getFilteredPlaces() {
   return list;
 }
 
-// === СИСТЕМА УМНЫХ РЕКОМЕНДАЦИЙ ===
 function getSmartRecommendations(list) {
   if (!currentUser || Object.keys(likedPlaces).length === 0) {
-    // Если пользователь новый или ничего не лайкал, показываем просто популярное
     return [...list].sort((a, b) => Number(b.likes || 0) - Number(a.likes || 0));
   }
-
-  // Собираем "профиль интересов" пользователя
   const userLikedTags = new Set();
   let preferredCity = null;
   let cityCounts = {};
@@ -544,43 +614,28 @@ function getSmartRecommendations(list) {
   Object.keys(likedPlaces).forEach(likedId => {
     const place = places.find(p => p.id === likedId);
     if (place) {
-      if (Array.isArray(place.tags)) {
-        place.tags.forEach(tag => userLikedTags.add(tag.toLowerCase()));
-      }
-      // Считаем, какие города пользователь предпочитает
+      if (Array.isArray(place.tags)) place.tags.forEach(tag => userLikedTags.add(tag.toLowerCase()));
       const city = place.city || 'Другое';
       cityCounts[city] = (cityCounts[city] || 0) + 1;
     }
   });
 
-  // Находим любимый город
   let maxCount = 0;
   for (const [city, count] of Object.entries(cityCounts)) {
     if (count > maxCount) { maxCount = count; preferredCity = city; }
   }
 
-  // Начисляем баллы каждому месту
   const scoredList = list.map(p => {
     let score = 0;
     const pTags = Array.isArray(p.tags) ? p.tags.map(t => t.toLowerCase()) : [];
     const pDesc = (p.desc || '').toLowerCase();
-
-    // +10 баллов за каждый совпадающий тег с лайкнутыми местами
     pTags.forEach(tag => { if (userLikedTags.has(tag)) score += 10; });
-
-    // +5 баллов, если это город, который пользователь предпочитает
     if (preferredCity && p.city === preferredCity) score += 5;
-
-    // +1 балл за каждое совпадающее ключевое слово из тегов в описании (дополнительная релевантность)
     userLikedTags.forEach(tag => { if (pDesc.includes(tag)) score += 1; });
-
-    // Небольшой буст за общую популярность, чтобы рекомендации не были совсем пустыми
     score += (Number(p.likes || 0) * 0.1);
-
     return { ...p, recScore: score };
   });
 
-  // Сортируем по убыванию баллов рекомендаций
   return scoredList.sort((a, b) => b.recScore - a.recScore);
 }
 
@@ -600,8 +655,7 @@ function render() {
   if (filtered.length === 0) { 
     const msg = currentTab === 'recommendations' ? 'Лайкайте места, чтобы мы могли подбирать для вас рекомендации!' : 'Пока ничего нет';
     listEl.innerHTML = `<div class="empty glass">${msg}<br><br><small style="font-size:0.7em; color:#ffaa00;">Нажмите "Добавить место", чтобы создать первое место</small></div>`; 
-    refreshIcons(); 
-    return; 
+    refreshIcons(); return; 
   }
 
   listEl.innerHTML = filtered.map(p => {
@@ -610,7 +664,6 @@ function render() {
     const likes = Number(p.likes || 0);
     const isLiked = likedPlaces[p.id];
     
-    // Если это вкладка рекомендаций, показываем причину рекомендации
     let recBadge = '';
     if (currentTab === 'recommendations' && p.recScore > 0) {
       recBadge = `<div style="font-size:11px; color:#ffaa00; margin-bottom:8px; font-weight:bold;">🔥 Совпадение с вашими интересами</div>`;
@@ -642,11 +695,9 @@ function render() {
 function openPlaceDetail(id) {
   const p = places.find(x => x.id === id); if (!p) return; 
   currentDetailPlaceId = id;
-  
-  // Добавляем в историю просмотров для рекомендаций
   if (!viewHistory.includes(id)) {
     viewHistory.push(id);
-    if (viewHistory.length > 20) viewHistory.shift(); // храним последние 20
+    if (viewHistory.length > 20) viewHistory.shift();
     localStorage.setItem('cheb_view_history', JSON.stringify(viewHistory));
   }
 
@@ -688,7 +739,12 @@ async function toggleLike(placeId) {
   if (isLiked) { newLikes = Math.max(0, newLikes - 1); delete likedPlaces[placeId]; } else { newLikes++; likedPlaces[placeId] = true; }
   localStorage.setItem('cheb_liked_places', JSON.stringify(likedPlaces));
   p.likes = String(newLikes);
-  if (navigator.onLine) { try { await databases.updateDocument(DATABASE_ID, COLLECTION_ID, placeId, { likes: String(newLikes) }); } catch (e) {} }
+  if (navigator.onLine) { 
+    try { 
+      await databases.updateDocument(DATABASE_ID, COLLECTION_ID, placeId, { likes: String(newLikes) }); 
+      addLog(`Лайк обновлен для ${p.name}`, 'ok');
+    } catch (e) { addLog(`Ошибка лайка: ${e.message}`, 'err'); } 
+  }
   render();
   if (currentDetailPlaceId === placeId) {
     document.getElementById('detailLikeCount').innerText = newLikes;
@@ -705,7 +761,10 @@ async function addComment(id) {
     const comments = Array.isArray(p.comments) ? [...p.comments] : [];
     comments.push(`${currentUser.nickname}: ${text}`);
     p.comments = comments;
-    if (navigator.onLine) { try { await databases.updateDocument(DATABASE_ID, COLLECTION_ID, id, { comments }); } catch (e) { alert('Ошибка: ' + e.message); } }
+    if (navigator.onLine) { 
+      try { await databases.updateDocument(DATABASE_ID, COLLECTION_ID, id, { comments }); addLog('Комментарий добавлен', 'ok'); } 
+      catch (e) { alert('Ошибка: ' + e.message); addLog(`Ошибка комментария: ${e.message}`, 'err'); } 
+    }
     inp.value = ''; openPlaceDetail(id);
   });
 }
@@ -740,10 +799,7 @@ document.getElementById('saveBtn').addEventListener('click', () => {
     if (rawCoords) { const parsed = parseCoords(rawCoords); if (!parsed) return alert('Некорректные координаты'); finalCoords = parsed; }
     const finalPhoto = photoLink || uploadedPhotoUrl;
     
-    const data = { 
-        name, desc, tags: tagsArray, city: document.getElementById('inCity').value, 
-        coords: finalCoords, photos: finalPhoto ? [finalPhoto] : [] 
-    };
+    const data = { name, desc, tags: tagsArray, city: document.getElementById('inCity').value, coords: finalCoords, photos: finalPhoto ? [finalPhoto] : [] };
 
     try {
       if (editingPlaceId) {
@@ -753,12 +809,14 @@ document.getElementById('saveBtn').addEventListener('click', () => {
             data.is_archived = existing.is_archived; data.is_banned = existing.is_banned;
         }
         await databases.updateDocument(DATABASE_ID, COLLECTION_ID, editingPlaceId, data);
+        addLog(`Место обновлено: ${name}`, 'ok');
       } else {
         data.author = currentUser.nickname; data.author_id = currentUser.id || '0'; data.likes = '0'; data.comments = []; data.is_archived = 'false'; data.is_banned = 'false';
         await databases.createDocument(DATABASE_ID, COLLECTION_ID, ID.unique(), data);
+        addLog(`Создано новое место: ${name}`, 'ok');
       }
       document.getElementById('addForm').classList.add('hidden'); resetAddForm(); loadData();
-    } catch (e) { alert('Ошибка: ' + e.message); }
+    } catch (e) { alert('Ошибка: ' + e.message); addLog(`Ошибка сохранения: ${e.message}`, 'err'); }
   });
 });
 
@@ -767,7 +825,11 @@ async function deletePlace(id) {
   checkAuthBeforeAction(async () => {
     const p = places.find(x => x.id === id); if (!p) return;
     const canEdit = isAdmin() || (currentUser && p.author_id === currentUser.id); if (!canEdit) { alert('Нет прав'); return; }
-    try { await databases.deleteDocument(DATABASE_ID, COLLECTION_ID, id); document.getElementById('detailModal').classList.remove('active'); setTimeout(() => document.getElementById('detailModal').classList.add('hidden'), 300); document.body.style.overflow = ''; loadData(); } catch (e) { alert('Ошибка: ' + e.message); }
+    try { 
+      await databases.deleteDocument(DATABASE_ID, COLLECTION_ID, id); 
+      addLog(`Место удалено: ${p.name}`, 'warn');
+      document.getElementById('detailModal').classList.remove('active'); setTimeout(() => document.getElementById('detailModal').classList.add('hidden'), 300); document.body.style.overflow = ''; loadData(); 
+    } catch (e) { alert('Ошибка: ' + e.message); addLog(`Ошибка удаления: ${e.message}`, 'err'); }
   });
 }
 
@@ -775,19 +837,47 @@ async function deleteComment(id, index) {
   const p = places.find(x => x.id === id); if (!p) return;
   const canDel = isAdmin() || (currentUser && p.author_id === currentUser.id); if (!canDel) { alert('Нет прав'); return; }
   const comments = Array.isArray(p.comments) ? [...p.comments] : []; comments.splice(index, 1);
-  try { await databases.updateDocument(DATABASE_ID, COLLECTION_ID, id, { comments }); p.comments = comments; openPlaceDetail(id); } catch (e) { alert('Ошибка'); }
+  try { await databases.updateDocument(DATABASE_ID, COLLECTION_ID, id, { comments }); p.comments = comments; openPlaceDetail(id); addLog('Комментарий удален', 'ok'); } catch (e) { alert('Ошибка'); addLog(`Ошибка удаления комментария: ${e.message}`, 'err'); }
 }
 
-async function loadData() {
-  document.getElementById('status').textContent = 'Загрузка...'; document.getElementById('status').className = 'status loading';
+async function loadData(isBackground = false) {
+  if (!isBackground) {
+    document.getElementById('status').textContent = 'Загрузка...'; document.getElementById('status').className = 'status loading';
+  }
+  
+  // ОФФЛАЙН РЕЖИМ: Если нет интернета, берем из кэша
+  if (!navigator.onLine) {
+    const saved = localStorage.getItem('cheb_offline_places');
+    if (saved) {
+      try {
+        places = JSON.parse(saved).map(doc => ({ ...doc, id: doc.id || doc.$id, comments: Array.isArray(doc.comments) ? doc.comments : [], likes: Number(doc.likes || 0) }));
+        if (!isBackground) { document.getElementById('status').textContent = 'Оффлайн режим'; document.getElementById('status').className = 'status ok'; }
+        addLog('Загружены оффлайн данные', 'warn');
+        render(); updateMarkers(); return;
+      } catch (e) { addLog(`Ошибка парсинга оффлайн данных: ${e.message}`, 'err'); }
+    }
+    if (!isBackground) { document.getElementById('status').textContent = 'Нет интернета и нет кэша'; document.getElementById('status').className = 'status error'; }
+    return;
+  }
+
   try {
     const response = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [Query.limit(200)]);
     places = response.documents
       .filter(doc => doc.city !== 'USER_ACCOUNT')
       .map(doc => ({ ...doc, id: doc.$id, comments: Array.isArray(doc.comments) ? doc.comments : [], likes: Number(doc.likes || 0) }));
-    document.getElementById('status').style.display = 'none';
+    
+    // СОХРАНЕНИЕ В КЭШ ДЛЯ ОФФЛАЙНА
+    localStorage.setItem('cheb_offline_places', JSON.stringify(places));
+    if (!isBackground) { document.getElementById('status').style.display = 'none'; }
+    addLog('Данные успешно загружены и закэшированы', 'ok');
   } catch (e) {
-    document.getElementById('status').textContent = 'Ошибка сети'; document.getElementById('status').className = 'status error';
+    if (!isBackground) { document.getElementById('status').textContent = 'Ошибка сети'; document.getElementById('status').className = 'status error'; }
+    addLog(`Ошибка загрузки данных: ${e.message}`, 'err');
+    // Пытаемся загрузить из кэша при ошибке сети
+    const saved = localStorage.getItem('cheb_offline_places');
+    if (saved) {
+      try { places = JSON.parse(saved).map(doc => ({ ...doc, id: doc.id || doc.$id, comments: Array.isArray(doc.comments) ? doc.comments : [], likes: Number(doc.likes || 0) })); } catch (e2) { places = []; }
+    } else { places = []; }
   }
   render(); updateMarkers();
 }
@@ -797,7 +887,7 @@ if (isLightTheme) { document.body.classList.add('light-theme'); document.getElem
 const savedOpacity = localStorage.getItem('cheb_glass_opacity') || '0.4'; document.documentElement.style.setProperty('--glass-opacity', savedOpacity); document.getElementById('glassSlider').value = savedOpacity;
 updateAvatar();
 loadData();
-window.addEventListener('load', () => { refreshIcons(); });
+window.addEventListener('load', () => { refreshIcons(); if (autoSaveEnabled) startAutoSave(); });
 </script>
 </body>
-                  </html>
+  </html>
