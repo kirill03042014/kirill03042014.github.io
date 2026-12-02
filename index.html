@@ -1432,4 +1432,46 @@ function applyDevice(){
 }
 let rT=null;
 window.addEventListener('resize',()=>{clearTimeout(rT);rT=setTimeout(applyDevice,150)},{passive:true});
-window.addEventListener('orientationchange',()=>setTimeout(apply
+window.addEventListener('orientationchange',()=>setTimeout(applyDevice,250));
+
+let prompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e});
+window.addEventListener('appinstalled',()=>{$('#bInstall').classList.add('hide');toast('Приложение установлено','ok')});
+$('#bInstall').onclick=()=>{if(prompt){prompt.prompt();prompt.userChoice.then(r=>{
+  if(r.outcome==='accepted')$('#bInstall').classList.add('hide');prompt=null})}
+  else toast('Меню браузера → «Добавить на главный экран»','warn')};
+if(matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('#bInstall').classList.add('hide');
+window.addEventListener('online',async()=>{$('#bOffline').classList.add('hide');
+  toast('Сеть вернулась — синхронизируем','ok');await pull(true);await flush();animate=true;render()});
+window.addEventListener('offline',()=>{$('#bOffline').classList.remove('hide');toast('Нет сети — работаем из копии','warn')});
+
+function boot(){
+  $('#fCity').innerHTML='<option value="all">Вся Россия</option>'+GROUPS.map(([g,cs])=>
+    `<optgroup label="${esc(g)}">${cs.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</optgroup>`).join('');
+  $('#cityList').innerHTML=CITIES.map(c=>`<option value="${esc(c)}">`).join('');
+  $('#rGlass').value=Math.round(jget('kg_glass',.58)*100);
+  $('#rBlur').value=jget('kg_blur',26);
+  document.body.classList.toggle('nomotion',!S.motion);
+  device='';applyDevice();
+  setTheme(localStorage.getItem('kg_theme')==='dark');
+  setSound(jget('kg_sound',true));
+  userUI();
+  const cached=jget('kg_places',null);
+  S.places=cached&&cached.length?cached.map(idx):[];
+  $('#bOffline').classList.toggle('hide',navigator.onLine);
+  $('#bLoading').classList.remove('hide');
+  render();initAW();
+  const finish=()=>{if(booted)return;booted=true;$('#bLoading').classList.add('hide');animate=true;render()};
+  if(navigator.onLine){
+    $('#grid').innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
+    pull(true).then(()=>{finish();flush()}).catch(finish);
+    setTimeout(finish,4500);
+  }else finish();
+  if(S.auto)startAuto();
+  log('Атлас запущен','ok');
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>setTimeout(boot,40));else setTimeout(boot,40);
+window.addEventListener('load',()=>{if(!AW)initAW();applyDevice()});
+</script>
+</body>
+                                          </html>
