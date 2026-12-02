@@ -117,10 +117,6 @@
   .map-close-btn:hover { background: rgba(0,255,200,0.2); border-color: #00ffc8; color: #00ffc8; }
   .map-locate-btn { position: absolute; bottom: 30px; right: 15px; z-index: 1000; width: 45px; height: 45px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 50%; color: #00ffc8; display: flex; align-items: center; justify-content: center; cursor: pointer; backdrop-filter: blur(20px); box-shadow: 0 4px 15px rgba(0,0,0,0.5); transition: 0.2s; }
   .map-locate-btn:hover { background: rgba(0,255,200,0.2); border-color: #00ffc8; }
-  .user-card { padding: 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; background: var(--input-bg); border-radius: 14px; border: 1px solid var(--glass-border); }
-  .user-card button { width: auto; padding: 6px 12px; font-size: 12px; border-radius: 10px; }
-  .form-row { display: flex; gap: 10px; }
-  .form-row > * { flex: 1; }
   .file-upload-wrapper { position: relative; overflow: hidden; display: block; width: 100%; margin-bottom: 10px; border-radius: 16px; }
   .file-upload-wrapper input[type=file] { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 2; }
   .file-upload-btn { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--btn-bg); color: #00ffc8; border: 1px dashed rgba(0,255,200,0.4); border-radius: 16px; padding: 16px; font-weight: 600; font-family: 'Oswald', sans-serif; text-transform: uppercase; cursor: pointer; transition: all 0.2s; text-align: center; pointer-events: none; }
@@ -139,6 +135,15 @@
   .slider:before { position: absolute; content: ""; height: 20px; width: 20px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
   input:checked + .slider { background-color: #00ffc8; }
   input:checked + .slider:before { transform: translateX(22px); }
+  .toast-message { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0.8); background: var(--glass-bg); border: 2px solid #00ffc8; border-radius: 24px; padding: 30px 40px; color: #00ffc8; font-family: 'Oswald', sans-serif; font-size: 1.6em; text-transform: uppercase; z-index: 5000; box-shadow: 0 0 60px rgba(0,255,200,0.5), inset 0 1px 0 rgba(255,255,255,0.3); opacity: 0; pointer-events: none; transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); text-align: center; backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); letter-spacing: 2px; max-width: 90%; }
+  .toast-message.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  .about-text-display { font-size: 15px; line-height: 1.7; color: var(--text-main); margin-bottom: 20px; white-space: pre-wrap; }
+  .admin-edit-controls { display: flex; gap: 10px; margin-top: 15px; padding-top: 15px; border-top: 1px solid var(--glass-border); }
+  .leaflet-control-attribution { cursor: pointer !important; transition: all 0.2s !important; background: rgba(255,255,255,0.85) !important; }
+  .leaflet-control-attribution:hover { background: #00ffc8 !important; color: #05070a !important; }
+  .leaflet-control-attribution:hover a { color: #05070a !important; }
+  .form-row { display: flex; gap: 10px; }
+  .form-row > * { flex: 1; }
 </style>
 </head>
 <body>
@@ -147,6 +152,7 @@
     <div class="top-bar">
       <button class="icon-btn glass" id="mapBtn" title="Открыть карту"><i data-lucide="map"></i></button>
       <button class="icon-btn glass" id="installBtn" title="Установить приложение"><i data-lucide="download"></i></button>
+      <button class="icon-btn glass" id="aboutBtn" title="О проекте"><i data-lucide="info"></i></button>
       <button class="icon-btn glass" id="settingsBtn" title="Настройки"><i data-lucide="settings"></i></button>
       <button class="icon-btn glass" id="themeToggle" title="Сменить тему"><i data-lucide="moon"></i></button>
       <button class="icon-btn glass" id="banlistBtn" title="Забаненные" style="display:none;"><i data-lucide="shield-alert"></i></button>
@@ -224,7 +230,21 @@
 
 <div class="auto-save-indicator" id="autoSaveIndicator">💾 Оффлайн-режим: сохранено</div>
 
-<!-- Модальные окна -->
+<!-- МОДАЛКА О ПРОЕКТЕ -->
+<div class="modal-overlay hidden" id="aboutModal">
+  <div class="modal-content small-modal-content">
+    <h3 style="color: var(--text-title); margin-bottom: 20px; text-align: center; font-family: 'Oswald'; text-transform: uppercase;">О проекте</h3>
+    <div id="aboutViewMode"><div id="aboutTextDisplay" class="about-text-display">Загрузка...</div></div>
+    <div id="aboutEditMode" class="hidden">
+      <textarea id="aboutTextEdit" style="width: 100%; height: 200px; margin-bottom: 15px; background: var(--input-bg); color: var(--text-main); border: 1px solid var(--glass-border); padding: 12px; font-size: 14px; border-radius: 14px; font-family: 'Rubik', sans-serif;"></textarea>
+      <div class="admin-edit-controls"><button id="saveAboutBtn" style="flex:1;"><i data-lucide="save"></i> Сохранить</button><button id="cancelAboutBtn" class="btn-toggle" style="flex:1;">Отмена</button></div>
+    </div>
+    <button id="editAboutBtn" class="btn-toggle glass" style="margin-top: 15px; display: none;"><i data-lucide="edit-3"></i> Редактировать (Админ)</button>
+    <button id="closeAboutBtn" class="btn-toggle glass" style="margin-top: 15px;">Закрыть</button>
+  </div>
+</div>
+
+<!-- Детали места -->
 <div class="modal-overlay hidden" id="detailModal">
   <div class="modal-content">
     <div class="detail-header" id="detailHeader"><img id="detailImg" src=""><button class="detail-close" id="closeDetailBtn"><i data-lucide="x"></i></button></div>
@@ -313,7 +333,7 @@ const client = new Client().setEndpoint(APPWRITE_ENDPOINT).setProject(APPWRITE_P
 const databases = new Databases(client);
 const storage = new Storage(client);
 
-let map = null, markers = [], places = [];
+let map = null, markers = [], places = [], aboutData = null;
 let currentTab = 'popular', searchQuery = '';
 let isLightTheme = localStorage.getItem('cheb_theme') === 'light';
 let currentUser = safeParse(localStorage.getItem('cheb_current_user'));
@@ -337,6 +357,27 @@ function safeParse(str) { try { return JSON.parse(str); } catch { return null; }
 function esc(s) { if (s === null || s === undefined) return ''; return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
 function refreshIcons() { if (typeof lucide !== 'undefined' && lucide.createIcons) { try { lucide.createIcons(); } catch (e) {} } }
 function isAdmin() { return !!(currentUser && currentUser.is_admin === true); }
+
+// === TOAST (всплывашки для пасхалки) ===
+function showToast(text) { 
+  let t = document.getElementById('toastMsg'); 
+  if (!t) { 
+    t = document.createElement('div'); 
+    t.id = 'toastMsg'; 
+    t.className = 'toast-message'; 
+    document.body.appendChild(t); 
+  } 
+  t.innerText = text; 
+  t.classList.add('show'); 
+  setTimeout(() => t.classList.remove('show'), 3500); 
+}
+
+// === ПАСХАЛКА НА КАРТЕ ===
+function showEasterEgg() { 
+  closeMap(); 
+  setTimeout(() => showToast("Россия · Путин · Победа"), 450); 
+  addLog('Пасхалка активирована 🇷🇺', 'ok');
+}
 
 function parseCoords(str) {
   if (!str || typeof str !== 'string') return null;
@@ -482,6 +523,79 @@ document.getElementById('registerBtn').addEventListener('click', async () => {
 
 document.getElementById('logoutBtn').addEventListener('click', () => { currentUser = null; localStorage.removeItem('cheb_current_user'); updateAvatar(); document.getElementById('profileModal').classList.remove('active'); setTimeout(() => document.getElementById('profileModal').classList.add('hidden'), 300); render(); });
 
+// === О ПРОЕКТЕ ===
+const DEFAULT_ABOUT_TEXT = `✨ Этот проект создан, чтобы делиться крутыми местами по всей России.
+
+👨‍💻 Автор: Кирилл
+🤖 Создано с помощью: KVN & DeepSeek
+
+📩 Вопросы и предложения:
+Макс — 7908369950`;
+
+document.getElementById('aboutBtn').addEventListener('click', async () => { 
+  document.getElementById('aboutModal').classList.remove('hidden'); 
+  document.getElementById('aboutModal').classList.add('active'); 
+  await loadAboutData(); 
+});
+document.getElementById('closeAboutBtn').addEventListener('click', () => { 
+  document.getElementById('aboutModal').classList.remove('active'); 
+  setTimeout(() => document.getElementById('aboutModal').classList.add('hidden'), 300); 
+});
+
+async function loadAboutData() {
+  const displayEl = document.getElementById('aboutTextDisplay');
+  const editBtn = document.getElementById('editAboutBtn');
+  displayEl.innerText = 'Загрузка...';
+  try {
+    const res = await databases.listDocuments(DATABASE_ID, COLLECTION_ID, [Query.limit(200)]);
+    let aboutDoc = res.documents.find(doc => doc.city === 'SYSTEM_ABOUT');
+    if (!aboutDoc) {
+      aboutDoc = await databases.createDocument(DATABASE_ID, COLLECTION_ID, ID.unique(), {
+          name: 'О проекте', desc: DEFAULT_ABOUT_TEXT, city: 'SYSTEM_ABOUT', is_archived: 'false'
+        });
+    }
+    aboutData = aboutDoc;
+    displayEl.innerText = aboutDoc ? (aboutDoc.desc || DEFAULT_ABOUT_TEXT) : DEFAULT_ABOUT_TEXT;
+    editBtn.style.display = isAdmin() ? 'flex' : 'none';
+    addLog('О проекте загружено', 'ok');
+  } catch (e) { 
+    displayEl.innerText = DEFAULT_ABOUT_TEXT; 
+    aboutData = null; 
+    editBtn.style.display = isAdmin() ? 'flex' : 'none';
+    addLog(`Ошибка загрузки "О проекте": ${e.message}`, 'warn');
+  }
+}
+
+document.getElementById('editAboutBtn').addEventListener('click', () => { 
+  document.getElementById('aboutViewMode').classList.add('hidden'); 
+  document.getElementById('aboutEditMode').classList.remove('hidden'); 
+  document.getElementById('editAboutBtn').classList.add('hidden'); 
+  document.getElementById('aboutTextEdit').value = aboutData ? aboutData.desc : document.getElementById('aboutTextDisplay').innerText; 
+});
+document.getElementById('cancelAboutBtn').addEventListener('click', () => { 
+  document.getElementById('aboutViewMode').classList.remove('hidden'); 
+  document.getElementById('aboutEditMode').classList.add('hidden'); 
+  document.getElementById('editAboutBtn').classList.remove('hidden'); 
+});
+
+document.getElementById('saveAboutBtn').addEventListener('click', async () => {
+  if (!isAdmin()) return;
+  const newText = document.getElementById('aboutTextEdit').value.trim();
+  if (!newText) return alert('Текст не может быть пустым');
+  const saveBtn = document.getElementById('saveAboutBtn'); saveBtn.innerHTML = 'Сохранение...';
+  try {
+    if (aboutData) { await databases.updateDocument(DATABASE_ID, COLLECTION_ID, aboutData.$id, { desc: newText }); }
+    else { aboutData = await databases.createDocument(DATABASE_ID, COLLECTION_ID, ID.unique(), { name: 'О проекте', desc: newText, city: 'SYSTEM_ABOUT', is_archived: 'false' }); }
+    document.getElementById('aboutTextDisplay').innerText = newText;
+    document.getElementById('aboutViewMode').classList.remove('hidden'); 
+    document.getElementById('aboutEditMode').classList.add('hidden'); 
+    document.getElementById('editAboutBtn').classList.remove('hidden');
+    alert('Обновлено!');
+    addLog('Текст "О проекте" обновлен', 'ok');
+  } catch (e) { alert('Ошибка: ' + e.message); addLog(`Ошибка сохранения "О проекте": ${e.message}`, 'err'); }
+  finally { saveBtn.innerHTML = '<i data-lucide="save"></i> Сохранить'; refreshIcons(); }
+});
+
 // === НАСТРОЙКИ, ДИАГНОСТИКА И ОФФЛАЙН ===
 document.getElementById('settingsBtn').addEventListener('click', () => { document.getElementById('settingsModal').classList.remove('hidden'); document.getElementById('settingsModal').classList.add('active'); });
 document.getElementById('closeSettingsBtn').addEventListener('click', () => { document.getElementById('settingsModal').classList.remove('active'); setTimeout(() => document.getElementById('settingsModal').classList.add('hidden'), 300); });
@@ -493,7 +607,6 @@ document.getElementById('themeToggle').addEventListener('click', () => {
   refreshIcons();
 });
 
-// Автообновление и Оффлайн
 let autoSaveEnabled = localStorage.getItem('cheb_auto_save') === 'true';
 let autoSaveInterval = null;
 const autoSaveToggle = document.getElementById('autoSaveToggle');
@@ -511,14 +624,13 @@ function startAutoSave() {
     if (navigator.onLine && autoSaveEnabled) {
       const indicator = document.getElementById('autoSaveIndicator');
       indicator.classList.add('show');
-      await loadData(true); // true = фоновая загрузка
+      await loadData(true);
       setTimeout(() => indicator.classList.remove('show'), 2000);
     }
-  }, 120000); // 2 минуты
+  }, 120000);
 }
 function stopAutoSave() { if (autoSaveInterval) { clearInterval(autoSaveInterval); autoSaveInterval = null; } }
 
-// Диагностика
 document.getElementById('diagnosticsBtn').addEventListener('click', () => {
   const logEl = document.getElementById('diagnosticsLog');
   logEl.innerHTML = debugLogs.map(l => {
@@ -533,15 +645,31 @@ document.getElementById('closeDiagnosticsBtn').addEventListener('click', () => {
   setTimeout(() => document.getElementById('diagnosticsModal').classList.add('hidden'), 300);
 });
 
-// === КАРТА ===
+// === КАРТА С ПАСХАЛКОЙ ===
 document.getElementById('mapBtn').addEventListener('click', () => { 
   document.getElementById('mapModal').classList.remove('hidden'); document.getElementById('mapModal').classList.add('active'); document.body.style.overflow = 'hidden'; 
-  if (!map) {
-    map = L.map('map').setView([55.75, 37.61], 5);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
-  }
+  initMap();
   setTimeout(() => { map.invalidateSize(); updateMarkers(); }, 150); 
 });
+
+function initMap() {
+  if (map) return;
+  map = L.map('map').setView([55.75, 37.61], 5);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(map);
+  // ПАСХАЛКА: клик по ссылке OpenStreetMap внизу карты
+  setTimeout(() => {
+    const attrContainer = map.attributionControl.getContainer();
+    if (attrContainer) {
+      attrContainer.title = "Нажми!";
+      attrContainer.addEventListener('click', (e) => { 
+        e.preventDefault(); 
+        e.stopPropagation(); 
+        showEasterEgg(); 
+      });
+    }
+  }, 200);
+}
+
 function closeMap() { document.getElementById('mapModal').classList.remove('active'); setTimeout(() => { document.getElementById('mapModal').classList.add('hidden'); document.body.style.overflow = ''; }, 300); }
 document.getElementById('closeMapBtn').addEventListener('click', closeMap);
 function locateUser() {
@@ -845,7 +973,6 @@ async function loadData(isBackground = false) {
     document.getElementById('status').textContent = 'Загрузка...'; document.getElementById('status').className = 'status loading';
   }
   
-  // ОФФЛАЙН РЕЖИМ: Если нет интернета, берем из кэша
   if (!navigator.onLine) {
     const saved = localStorage.getItem('cheb_offline_places');
     if (saved) {
@@ -866,14 +993,12 @@ async function loadData(isBackground = false) {
       .filter(doc => doc.city !== 'USER_ACCOUNT')
       .map(doc => ({ ...doc, id: doc.$id, comments: Array.isArray(doc.comments) ? doc.comments : [], likes: Number(doc.likes || 0) }));
     
-    // СОХРАНЕНИЕ В КЭШ ДЛЯ ОФФЛАЙНА
     localStorage.setItem('cheb_offline_places', JSON.stringify(places));
     if (!isBackground) { document.getElementById('status').style.display = 'none'; }
     addLog('Данные успешно загружены и закэшированы', 'ok');
   } catch (e) {
     if (!isBackground) { document.getElementById('status').textContent = 'Ошибка сети'; document.getElementById('status').className = 'status error'; }
     addLog(`Ошибка загрузки данных: ${e.message}`, 'err');
-    // Пытаемся загрузить из кэша при ошибке сети
     const saved = localStorage.getItem('cheb_offline_places');
     if (saved) {
       try { places = JSON.parse(saved).map(doc => ({ ...doc, id: doc.id || doc.$id, comments: Array.isArray(doc.comments) ? doc.comments : [], likes: Number(doc.likes || 0) })); } catch (e2) { places = []; }
