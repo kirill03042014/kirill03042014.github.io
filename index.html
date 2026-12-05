@@ -45,7 +45,7 @@ html{-webkit-text-size-adjust:100%}
 body{font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--bg);color:var(--tx);font-size:15px;line-height:1.5;min-height:100vh;overflow-x:hidden;transition:background .5s,color .35s}
 body.locked{overflow:hidden}
 h1,h2,h3,h4{font-family:'Manrope','Inter',sans-serif;letter-spacing:-.02em}
-#sky{position:fixed;inset:0;z-index:-2;pointer-events:none;transition:background .5s;
+#sky{position:fixed;inset:0;z-index:-2;pointer-events:none;contain:strict;transition:background .5s;
   background:radial-gradient(70vw 60vw at 8% -10%,color-mix(in srgb,var(--sage) 34%,transparent),transparent 62%),
   radial-gradient(60vw 55vw at 100% 6%,color-mix(in srgb,var(--peri) 32%,transparent),transparent 64%),
   radial-gradient(55vw 50vw at 20% 106%,color-mix(in srgb,var(--lilac) 30%,transparent),transparent 66%),
@@ -65,11 +65,12 @@ body.dark #sky:after{opacity:.28}
   background:linear-gradient(158deg,color-mix(in srgb,var(--edge) 70%,transparent),transparent 38%,transparent 72%,color-mix(in srgb,var(--peri) 8%,transparent))}
 .glass>*{position:relative;z-index:1}
 .shine{overflow:hidden}
-.shine:after{content:'';position:absolute;top:0;left:-130%;width:65%;height:100%;z-index:2;pointer-events:none;
-  background:linear-gradient(100deg,transparent,color-mix(in srgb,var(--edge) 85%,transparent),transparent);transition:left .75s cubic-bezier(.22,.7,.3,1)}
-@media(hover:hover){.shine:hover:after{left:135%}}
+.shine:after{content:'';position:absolute;top:0;left:0;width:65%;height:100%;z-index:2;pointer-events:none;visibility:hidden;
+  background:linear-gradient(100deg,transparent,color-mix(in srgb,var(--edge) 85%,transparent),transparent);
+  transform:translateX(-170%);transition:transform .75s cubic-bezier(.22,.7,.3,1),visibility 0s .75s}
+@media(hover:hover){.shine:hover:after{visibility:visible;transform:translateX(265%);transition:transform .75s cubic-bezier(.22,.7,.3,1),visibility 0s}}
 .i{display:block;flex:0 0 auto;width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.i15{width:15px;height:15px}.i17{width:17px;height:17px}.i21{width:21px;height:21px}.i26{width:26px;height:26px}
+.i15{width:15px;height:15px}.i17{width:17px;height:17px}.i21{width:21px;height:21px}.i26{width:26px;height:26px}.i34{width:34px;height:34px}
 .fill{fill:currentColor;stroke:none}
 #bar{position:sticky;top:0;z-index:900;height:var(--appbar);display:flex;align-items:center;gap:12px;padding:0 14px;
   background:color-mix(in srgb,var(--bg) 62%,transparent);backdrop-filter:blur(30px) saturate(190%);-webkit-backdrop-filter:blur(30px) saturate(190%);
@@ -139,6 +140,7 @@ body.dev-phone .tabs{display:none}
 .btn.warn:hover{background:color-mix(in srgb,var(--danger) 12%,transparent);border-color:var(--danger)}
 .btn.full{width:100%}
 .btn.sm{min-height:38px;padding:9px 14px;font-size:12.5px;border-radius:12px;gap:7px}
+.btn.xsm{min-height:32px;padding:6px 11px;font-size:11.5px;border-radius:10px;gap:6px}
 .btn:disabled{opacity:.5;pointer-events:none}
 select,input[type=text],input[type=password],input[type=url],textarea{font:inherit;font-size:14.5px;color:var(--tx);width:100%;min-width:0;
   min-height:46px;padding:12px 15px;border-radius:15px;outline:0;background:var(--glass2);border:1px solid var(--hair);
@@ -153,6 +155,7 @@ option,optgroup{background:var(--bg);color:var(--tx)}
 .sel{flex:1 1 168px;min-width:0}
 .sel.narrow{flex:0 1 178px}
 .warnline{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:11.5px;color:var(--danger);font-weight:500}
+.okline{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:11.5px;color:var(--ok);font-weight:500}
 #taste{padding:14px var(--pad);margin-bottom:var(--gap);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 #taste .hd{display:inline-flex;align-items:center;gap:8px;font-family:'Manrope';font-weight:700;font-size:13px;color:var(--sage-d);flex:0 0 auto}
 #taste .chips{display:flex;gap:7px;flex-wrap:wrap;flex:1 1 200px;min-width:0}
@@ -175,7 +178,9 @@ body.dev-phone .two{grid-template-columns:1fr}
 .resbar b{font-family:'Manrope';font-weight:700;font-size:14px;color:var(--tx)}
 #grid{display:grid;gap:var(--gap);grid-template-columns:repeat(var(--cols,1),minmax(0,1fr))}
 body.dev-phone #grid{--cols:1}body.dev-tablet #grid{--cols:2}body.dev-desktop #grid{--cols:3}
-.card{cursor:pointer;display:flex;flex-direction:column;min-width:0;overflow:hidden;contain:paint;transition:transform .28s cubic-bezier(.22,.7,.3,1),box-shadow .28s,border-color .28s}
+.card{cursor:pointer;display:flex;flex-direction:column;min-width:0;overflow:hidden;
+  content-visibility:auto;contain-intrinsic-size:auto 430px;
+  transition:transform .28s cubic-bezier(.22,.7,.3,1),box-shadow .28s,border-color .28s}
 @media(hover:hover){.card:hover{transform:translateY(-5px);border-color:color-mix(in srgb,var(--sage) 38%,transparent);box-shadow:inset 0 1px 0 var(--edge),0 26px 50px -22px rgba(48,60,84,.42)}}
 .card.in{animation:rise .4s cubic-bezier(.22,.7,.3,1) both}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -198,9 +203,10 @@ body.dark .heart{background:rgba(30,36,46,.72);color:#c8d0da;border-color:rgba(2
 .cbody{padding:var(--pad);display:flex;flex-direction:column;gap:10px;flex:1 1 auto;min-width:0}
 .card h3{font-weight:700;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
 .byline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--tx3);min-width:0}
-.byline .who{display:inline-flex;align-items:center;gap:5px;max-width:150px;min-width:0;color:var(--tx2);cursor:pointer;border:0;background:none;font:inherit;padding:0}
-.byline .who:hover{color:var(--sage-d)}
-.byline .who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who{display:inline-flex;align-items:center;gap:5px;max-width:160px;min-width:0;color:var(--tx2);cursor:pointer;border:0;background:none;font:inherit;padding:2px 4px;border-radius:7px}
+.who:hover{color:var(--sage-d);background:color-mix(in srgb,var(--sage) 12%,transparent)}
+.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who .bn{flex:0 0 auto;color:var(--danger)}
 .tags{display:flex;gap:6px;flex-wrap:wrap}
 .tg{min-height:28px;padding:4px 11px;border-radius:999px;font:inherit;font-size:11.5px;font-weight:500;cursor:pointer;white-space:nowrap;
   background:color-mix(in srgb,var(--sage) 13%,transparent);border:1px solid color-mix(in srgb,var(--sage) 30%,transparent);color:var(--sage-d);transition:.18s}
@@ -274,8 +280,8 @@ body.dev-phone .dshot{height:200px}
 .sec{border-top:1px solid var(--hair);padding-top:15px}
 .sec h4{font-size:11.5px;font-weight:700;color:var(--tx3);margin-bottom:11px;text-transform:uppercase}
 .cm{display:flex;gap:10px;align-items:flex-start;padding:11px 13px;border-radius:14px;margin-bottom:8px;background:var(--glass3);border:1px solid var(--hair)}
-.cm span{flex:1;min-width:0;font-size:13.5px;line-height:1.5;overflow-wrap:anywhere}
-.cm b{color:var(--sage-d);font-weight:600}
+.cm .bd{flex:1;min-width:0;font-size:13.5px;line-height:1.5;overflow-wrap:anywhere}
+.cm .who{color:var(--sage-d);font-weight:600;max-width:100%;padding:0 3px}
 .cform{display:flex;gap:9px;margin-top:10px}
 .cform input{flex:1}
 .sim{display:flex;gap:11px;align-items:center;padding:9px;border-radius:14px;cursor:pointer;margin-bottom:8px;min-width:0;background:var(--glass3);border:1px solid var(--hair);transition:.2s}
@@ -302,7 +308,7 @@ body.dev-phone .dshot{height:200px}
 .leaflet-container{background:var(--bg2)!important;font-family:'Inter'!important}
 .pin{width:26px;height:26px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);border:2px solid rgba(255,255,255,.9);box-shadow:0 4px 10px -3px rgba(0,0,0,.45)}
 #mFall{flex:1;overflow-y:auto;padding:24px;display:none}
-#toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1200;display:flex;flex-direction:column;gap:9px;align-items:center;width:min(94vw,450px);pointer-events:none}
+#toasts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:1400;display:flex;flex-direction:column;gap:9px;align-items:center;width:min(94vw,450px);pointer-events:none}
 body.dev-phone #toasts{bottom:96px}
 .toast{pointer-events:auto;display:flex;align-items:center;gap:11px;width:100%;padding:12px 15px;border-radius:18px;background:var(--glass2);
   backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);border:1px solid var(--hair);
@@ -311,12 +317,22 @@ body.dev-phone #toasts{bottom:96px}
 .toast.out{opacity:0;transform:translateY(10px);transition:.24s}
 .toast .ic{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;flex:0 0 auto;color:#fff}
 .toast .msg{flex:1;min-width:0;overflow-wrap:anywhere}
-#big{position:fixed;inset:0;z-index:1300;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .4s}
+#big{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;pointer-events:none;opacity:0;transition:opacity .4s}
 #big.show{opacity:1}
 #big div{padding:26px 36px;border-radius:26px;max-width:92vw;text-align:center;background:var(--glass2);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);
   border:1px solid var(--hair);box-shadow:inset 0 1px 0 var(--edge),var(--shadow);font-family:'Manrope';font-weight:800;font-size:clamp(18px,4.2vw,29px);
   background-image:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;transform:scale(.94);transition:transform .45s cubic-bezier(.22,1.3,.4,1)}
 #big.show div{transform:scale(1)}
+#lock{position:fixed;inset:0;z-index:1600;display:none;align-items:center;justify-content:center;padding:20px;
+  background:color-mix(in srgb,var(--bg) 55%,rgba(24,30,40,.62));backdrop-filter:blur(22px) saturate(150%);-webkit-backdrop-filter:blur(22px) saturate(150%)}
+#lock.on{display:flex}
+#lock .box{width:100%;max-width:430px;padding:28px;border-radius:28px;text-align:center;background:var(--glass2);border:1px solid var(--hair);
+  box-shadow:inset 0 1px 0 var(--edge),0 40px 90px -30px rgba(30,40,60,.6)}
+#lock .ic{width:66px;height:66px;border-radius:22px;display:grid;place-items:center;margin:0 auto 16px;background:var(--grad-warm);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+#lock h3{font-weight:800;font-size:22px;margin-bottom:9px}
+#lock p{color:var(--tx2);font-size:13.5px;margin-bottom:16px}
+#lockClock{font-family:'Manrope';font-weight:800;font-size:30px;letter-spacing:.02em;color:var(--danger);margin-bottom:6px;font-variant-numeric:tabular-nums}
+#lockUntil{font-size:12px;color:var(--tx3);margin-bottom:18px}
 .banner{display:flex;align-items:center;gap:11px;padding:12px 16px;border-radius:18px;margin-bottom:12px;font-size:13px;flex-wrap:wrap;
   background:color-mix(in srgb,var(--amber) 15%,var(--glass2));border:1px solid color-mix(in srgb,var(--amber) 34%,transparent);color:var(--warn)}
 .banner.calm{background:color-mix(in srgb,var(--peri) 14%,var(--glass2));border-color:color-mix(in srgb,var(--peri) 32%,transparent);color:var(--info)}
@@ -349,11 +365,23 @@ body.dev-phone #toasts{bottom:96px}
 .devline{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:12px;color:var(--tx3)}
 .devline b{font-family:'Manrope';font-weight:700;color:var(--sage-d)}
 .urow{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--glass3);border:1px solid var(--hair);margin-bottom:8px;min-width:0}
-.urow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px}
-.urow .st{font-size:10.5px;color:var(--danger);font-weight:600;flex:0 0 auto}
+.urow .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13.5px;cursor:pointer;background:none;border:0;color:inherit;font-family:inherit;text-align:left;padding:0}
+.urow .nm:hover{color:var(--sage-d)}
+.urow .st{font-size:10px;color:var(--danger);font-weight:700;flex:0 0 auto;white-space:nowrap}
+.banbox{padding:13px;border-radius:16px;background:color-mix(in srgb,var(--danger) 10%,transparent);border:1px solid color-mix(in srgb,var(--danger) 28%,transparent);margin-bottom:13px}
+.banbox .t{font-family:'Manrope';font-weight:700;font-size:13px;color:var(--danger);display:flex;align-items:center;gap:7px;margin-bottom:6px}
+.banbox .c{font-family:'Manrope';font-weight:800;font-size:22px;color:var(--danger);font-variant-numeric:tabular-nums}
+.banbox .u{font-size:11.5px;color:var(--tx3);margin-top:3px}
+.durgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body.dev-phone .durgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.dur{min-height:44px;padding:9px 8px;border-radius:13px;cursor:pointer;font-family:'Manrope';font-weight:600;font-size:12.5px;
+  background:var(--glass3);border:1px solid var(--hair);color:var(--tx2);transition:.18s;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.dur:hover{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 45%,transparent);background:color-mix(in srgb,var(--danger) 10%,transparent)}
+.dur small{font-size:9.5px;opacity:.7;font-weight:500}
+.dur.forever{color:var(--danger);border-color:color-mix(in srgb,var(--danger) 34%,transparent)}
 body.nomotion *{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
-@media(prefers-reduced-transparency:reduce){.glass,.sheet,.toast,#bar,#tools,#dock{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--glass2)}}
+@media(prefers-reduced-transparency:reduce){.glass,.sheet,.toast,#bar,#tools,#dock,#lock{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--glass2)}}
 </style>
 </head>
 <body>
@@ -403,6 +431,8 @@ body.nomotion *{animation:none!important;transition:none!important}
 <symbol id="i-desk" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="12.5" rx="2.5"/><path d="M8.5 20.5h7M12 16.5v4"/></symbol>
 <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.4 8.3-8 9-4.6-.7-8-4-8-9V6z"/><path d="M9.5 12l1.8 1.8 3.4-3.6"/></symbol>
 <symbol id="i-cloud" viewBox="0 0 24 24"><path d="M17.5 19a4.5 4.5 0 00.5-8.96A6 6 0 006.1 10.5A4 4 0 006.5 19z"/><path d="M12 12v5M9.5 14.5L12 12l2.5 2.5"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7a4 4 0 018 0v3.5"/><path d="M12 14.5v2.5"/></symbol>
+<symbol id="i-hour" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10"/><path d="M7 3v3.5c0 2 5 3.7 5 5.5s-5 3.5-5 5.5V21"/><path d="M17 3v3.5c0 2-5 3.7-5 5.5s5 3.5 5 5.5V21"/></symbol>
 </svg>
 
 <div id="sky"></div>
@@ -427,7 +457,7 @@ body.nomotion *{animation:none!important;transition:none!important}
   <section class="hero">
     <h1>Места, о которых<br>знают только свои</h1>
     <p>Заброшки, крыши, штольни, обрывы и маяки по всей России. Атлас пополняют сами путешественники — добавляйте точки, ведите избранное и получайте подборку под свой вкус.</p>
-    <span class="tagline"><svg class="i i15"><use href="#i-shield"/></svg>Модерация включена · мат блокируется автоматически</span>
+    <span class="tagline"><svg class="i i15"><use href="#i-shield"/></svg>Модерация включена · мат блокируется, баны по времени</span>
     <div class="stats">
       <div class="stat glass"><span class="ic" style="background:color-mix(in srgb,var(--sage) 22%,transparent);color:var(--sage-d)"><svg class="i"><use href="#i-pin"/></svg></span><span class="vv"><b id="sPlaces">0</b><span>мест в атласе</span></span></div>
       <div class="stat glass"><span class="ic" style="background:color-mix(in srgb,var(--peri) 24%,transparent);color:var(--info)"><svg class="i"><use href="#i-globe"/></svg></span><span class="vv"><b id="sCities">0</b><span>городов</span></span></div>
@@ -543,8 +573,13 @@ body.nomotion *{animation:none!important;transition:none!important}
   <div class="devline"><svg class="i i17" id="devIcon"><use href="#i-desk"/></svg>Интерфейс подстроен под <b id="devName">компьютер</b></div>
   <div class="hr"></div>
   <div id="modBlock" class="hide">
-    <h4 style="font-size:11.5px;font-weight:700;color:var(--tx3);text-transform:uppercase;margin-bottom:10px">Модерация пользователей</h4>
-    <div id="modList"></div>
+    <h4 style="font-size:11.5px;font-weight:700;color:var(--tx3);text-transform:uppercase;margin-bottom:10px">Модерация · поиск по нику</h4>
+    <div class="search" style="margin-bottom:10px">
+      <svg class="i i17"><use href="#i-search"/></svg>
+      <input type="text" id="modQ" placeholder="Найти человека по нику…" autocomplete="off" spellcheck="false">
+      <button class="xs hide" id="modQX"><svg class="i i15"><use href="#i-x"/></svg></button>
+    </div>
+    <div id="modList" style="max-height:280px;overflow-y:auto"></div>
     <div class="hr"></div>
   </div>
   <button class="btn full" id="bSync"><svg class="i i17"><use href="#i-sync"/></svg><span>Обновить с сервера</span></button>
@@ -568,12 +603,15 @@ body.nomotion *{animation:none!important;transition:none!important}
   </div>
   <div id="uReg" class="hide">
     <div style="display:grid;gap:10px">
-      <input type="text" id="rNick" placeholder="Придумайте ник" maxlength="30">
-      <input type="password" id="rPass" placeholder="Придумайте пароль">
+      <input type="text" id="rNick" placeholder="Придумайте ник" maxlength="24" autocomplete="off">
+      <input type="password" id="rPass" placeholder="Пароль — минимум 6 символов" autocomplete="new-password">
+      <input type="password" id="rPass2" placeholder="Повторите пароль" autocomplete="new-password">
       <button class="btn pri full" id="bReg"><span>Создать аккаунт</span></button>
       <div class="warnline hide" id="wNick"></div>
+      <div class="okline hide" id="okNick"></div>
     </div>
     <p class="hint" style="text-align:center;margin-top:13px">Уже есть аккаунт? <a class="lnk" id="toLogin">Войти</a></p>
+    <p class="hint" style="text-align:center;margin-top:8px">Одинаковые ники и одинаковые пароли у разных людей запрещены.</p>
   </div>
   <div id="uIn" class="hide">
     <div style="text-align:center;padding:8px 0 4px">
@@ -589,17 +627,32 @@ body.nomotion *{animation:none!important;transition:none!important}
   <button class="close" id="pX"><svg class="i i21"><use href="#i-x"/></svg></button>
   <h3 id="pName"></h3>
   <p class="hint" id="pInfo" style="margin-bottom:14px"></p>
-  <div id="pMod" class="hide" style="display:grid;gap:9px">
-    <button class="btn warn full" id="pBan"><svg class="i i17"><use href="#i-ban"/></svg><span>Заблокировать</span></button>
-    <button class="btn full hide" id="pUnban"><svg class="i i17"><use href="#i-check"/></svg><span>Разблокировать</span></button>
+  <div id="pBanBox" class="banbox hide">
+    <div class="t"><svg class="i i17"><use href="#i-lock"/></svg><span id="pBanTitle">Заблокирован</span></div>
+    <div class="c" id="pBanClock">—</div>
+    <div class="u" id="pBanUntil"></div>
   </div>
-  <button class="btn full" id="pClose" style="margin-top:12px"><span>Закрыть</span></button>
+  <div id="pMod" class="hide">
+    <label class="fl">Заблокировать на срок</label>
+    <div class="durgrid" id="pDurs"></div>
+    <button class="btn full hide" id="pUnban" style="margin-top:10px"><svg class="i i17"><use href="#i-check"/></svg><span>Снять блокировку сейчас</span></button>
+  </div>
+  <button class="btn full" id="pClose" style="margin-top:14px"><span>Закрыть</span></button>
 </div></div>
 
 <div class="ov" id="mOv"><div class="sheet" id="mSheet">
   <div id="map"></div><div id="mFall"></div>
   <button class="mbtn" id="mClose"><svg class="i i21"><use href="#i-x"/></svg></button>
   <button class="mbtn" id="mGeo"><svg class="i"><use href="#i-nav"/></svg></button>
+</div></div>
+
+<div id="lock"><div class="box">
+  <div class="ic"><svg class="i i34"><use href="#i-lock"/></svg></div>
+  <h3>Доступ ограничен</h3>
+  <p id="lockWho">Аккаунт заблокирован модератором.</p>
+  <div id="lockClock">—</div>
+  <div id="lockUntil"></div>
+  <button class="btn full" id="lockOut"><svg class="i i17"><use href="#i-out"/></svg><span>Выйти из аккаунта</span></button>
 </div></div>
 
 <div id="toasts"></div>
@@ -623,6 +676,15 @@ function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;if(Math.abs(m-n)
   let p=Array.from({length:n+1},(_,i)=>i),c=new Array(n+1);
   for(let i=1;i<=m;i++){c[0]=i;let best=c[0];for(let j=1;j<=n;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(c[j]<best)best=c[j]}
     if(best>2)return 3;const t=p;p=c;c=t}return p[n]}
+function leftStr(ms){
+  if(ms<=0)return'0 сек';
+  const s=Math.floor(ms/1000),d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),ss=s%60;
+  if(d>0)return d+' дн '+h+' ч '+m+' мин';
+  if(h>0)return h+' ч '+m+' мин '+ss+' сек';
+  if(m>0)return m+' мин '+ss+' сек';
+  return ss+' сек';
+}
+const dt=t=>new Date(t).toLocaleString('ru-RU',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'});
 
 const LOG=[];
 function log(m,t='info'){LOG.push({m:String(m),t,ts:Date.now()});if(LOG.length>40)LOG.shift();
@@ -642,10 +704,11 @@ function tone(f1,f2,d,v=.09,type='sine'){if(!sound)return;
     o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const SFX={tap:()=>tone(560,380,.06,.05),love:()=>{tone(700,1040,.1,.08,'triangle');setTimeout(()=>tone(1040,1380,.09,.05,'triangle'),62)},
   ok:()=>{tone(560,820,.09,.07,'triangle');setTimeout(()=>tone(820,1100,.11,.05,'triangle'),78)},
-  bad:()=>tone(230,120,.17,.08,'sine'),open:()=>tone(380,560,.08,.045),close:()=>tone(460,280,.07,.035)};
-document.addEventListener('pointerdown',e=>{if(e.target.closest('button,.tab,.act,.heart,.card,.tg,.sim'))SFX.tap()},{passive:true});
+  bad:()=>tone(230,120,.17,.08,'sine'),ban:()=>{tone(300,150,.2,.09,'square');setTimeout(()=>tone(150,90,.24,.07,'square'),150)},
+  open:()=>tone(380,560,.08,.045),close:()=>tone(460,280,.07,.035)};
+document.addEventListener('pointerdown',e=>{if(e.target.closest('button,.tab,.act,.heart,.card,.tg,.sim,.who,.dur'))SFX.tap()},{passive:true});
 
-/* ===== Модератор ===== */
+/* ===== Модератор текста ===== */
 const VIS={a:'а',e:'е',o:'о',p:'р',c:'с',x:'х',y:'у',k:'к',m:'м',t:'т',h:'н',b:'в',u:'и',r:'г',n:'п'};
 const TRN={a:'а',b:'б',c:'с',d:'д',e:'е',f:'ф',g:'г',h:'х',i:'и',j:'й',k:'к',l:'л',m:'м',n:'н',o:'о',p:'п',q:'к',r:'р',s:'с',t:'т',u:'у',v:'в',w:'в',x:'х',y:'у',z:'з'};
 const DIG={'0':'о','1':'и','3':'з','4':'ч','6':'б','7':'т','8':'в','@':'а','$':'с','!':'и','*':'','+':''};
@@ -666,8 +729,8 @@ function findProfanity(text){
       const w=w0.replace(/(.)\1+/g,'$1');
       for(const r of SHORT)if(w.includes(r))return r;
       for(const r of LONG)if(w.includes(r))return r;
-      if(/^(за|у|вы|по|на|до|от|об|пере|про|раз|въ|съ|из|недо)?еб[а-я]/.test(w))return 'еб…';
-      if(/^манда(?!рин)/.test(w))return 'манда…';
+      if(/^(за|у|вы|по|на|до|от|об|пере|про|раз|въ|съ|из|недо)?еб[а-я]/.test(w))return'еб…';
+      if(/^манда(?!рин)/.test(w))return'манда…';
       if(w==='бля'||w==='хер')return w;
     }
   }
@@ -683,8 +746,7 @@ function guardText(fields){
   return true;
 }
 
-/* ===== Города и причёсывание ===== */
-const CC={'Чебоксары':[56.1463,47.2481],'Новочебоксарск':[56.1096,47.4791],'Цивильск':[55.865,47.472],'Мариинский Посад':[56.114,47.718],'Канаш':[55.506,47.492],'Алатырь':[54.842,46.58],'Йошкар-Ола':[56.6324,47.8958],'Волжск':[55.866,48.359],'Козьмодемьянск':[56.339,46.568],'Казань':[55.7963,49.1088],'Набережные Челны':[55.743,52.396],'Нижний Новгород':[56.3269,44.0059],'Самара':[53.1959,50.1008],'Саратов':[51.533,46.034],'Волгоград':[48.708,44.5133],'Ульяновск':[54.314,48.403],'Пенза':[53.195,45.018],'Киров':[58.6035,49.6679],'Пермь':[58.0105,56.2502],'Уфа':[54.7388,55.9721],'Оренбург':[51.768,55.097],'Тольятти':[53.508,49.42],'Москва':[55.7558,37.6173],'Санкт-Петербург':[59.9386,30.3141],'Калининград':[54.7104,20.4522],'Мурманск':[68.9585,33.0827],'Архангельск':[64.5401,40.5433],'Петрозаводск':[61.7849,34.3469],'Псков':[57.8194,28.3318],'Великий Новгород':[58.521,31.275],'Вологда':[59.22,39.891],'Екатеринбург':[56.8389,60.6057],'Челябинск':[55.1644,61.4368],'Тюмень':[57.1522,65.5272],'Новосибирск':[55.0084,82.9357],'Омск':[54.9885,73.3242],'Красноярск':[56.0153,92.8932],'Иркутск':[52.2864,104.2807],'Томск':[56.4977,84.9744],'Кемерово':[55.3547,86.0873],'Барнаул':[53.3548,83.7698],'Краснодар':[45.0355,38.9753],'Сочи':[43.5855,39.7231],'Ростов-на-Дону':[47.2357,39.7015],'Ставрополь':[45.0428,41.9691],'Махачкала':[42.9849,47.5047],'Владикавказ':[43.0241,44.6822],'Грозный':[43.3169,45.6981],'Нальчик':[43.4853,43.6071],'Астрахань':[46.3497,48.0408],'Владивосток':[43.1155,131.8855],'Хабаровск':[48.4802,135.0719],'Якутск':[62.0281,129.7326],'Благовещенск':[50.2907,127.5272],'Южно-Сахалинск':[46.9591,142.738],'Петропавловск-Камчатский':[53.037,158.6559],'Татарстан':[55.7963,49.1088],'Башкортостан':[54.7388,55.9721],'Чувашия':[56.1463,47.2481],'Марий Эл':[56.6324,47.8958],'Мордовия':[54.187,45.183],'Удмуртия':[56.8526,53.2115],'Коми':[61.6688,50.8364],'Карелия':[61.7849,34.3469],'Дагестан':[42.9849,47.5047],'Бурятия':[51.8335,107.5841],'Саха (Якутия)':[62.0281,129.7326],'Алтай':[51.9581,85.9603],'Тыва':[51.7191,94.4378],'Хакасия':[53.7223,91.4437],'Калмыкия':[46.3078,44.2558],'Адыгея':[44.6098,40.1006],'Чечня':[43.3169,45.6981],'Северная Осетия':[43.0241,44.6822],'Кабардино-Балкария':[43.4853,43.6071],'Карачаево-Черкесия':[44.2269,42.0467],'Ингушетия':[43.1689,44.8131],'Крым':[44.9521,34.1024]};
+/* ===== География и причёсывание ===== */
 const GROUPS=[
  ['Чувашия и Марий Эл',['Чебоксары','Новочебоксарск','Цивильск','Мариинский Посад','Канаш','Алатырь','Йошкар-Ола','Волжск','Козьмодемьянск']],
  ['Поволжье и Урал',['Казань','Набережные Челны','Нижний Новгород','Самара','Тольятти','Саратов','Волгоград','Ульяновск','Пенза','Киров','Пермь','Уфа','Оренбург']],
@@ -695,6 +757,7 @@ const GROUPS=[
  ['Республики',['Татарстан','Башкортостан','Чувашия','Марий Эл','Мордовия','Удмуртия','Коми','Карелия','Дагестан','Бурятия','Саха (Якутия)','Алтай','Тыва','Хакасия','Калмыкия','Адыгея','Чечня','Северная Осетия','Кабардино-Балкария','Карачаево-Черкесия','Ингушетия','Крым']]];
 const CITIES=GROUPS.flatMap(g=>g[1]);
 const norm=s=>String(s||'').toLowerCase().replace(/ё/g,'е').replace(/[^a-zа-я0-9\s-]/gi,' ').replace(/\s+/g,' ').trim();
+const nickKey=s=>norm(s).replace(/\s+/g,'');
 const CITY_LOOKUP=(()=>{const m={};for(const c of CITIES)m[norm(c).replace(/-/g,' ')]=c;
   Object.assign(m,{'спб':'Санкт-Петербург','питер':'Санкт-Петербург','санкт петербург':'Санкт-Петербург','петербург':'Санкт-Петербург',
   'йошкар ола':'Йошкар-Ола','йошкарола':'Йошкар-Ола','ростов на дону':'Ростов-на-Дону','южно сахалинск':'Южно-Сахалинск',
@@ -728,7 +791,7 @@ function kindOf(t){const s=(t||[]).join(' ').toLowerCase();
   if(/труб|завод|индустриал|пром/.test(s))return'plant';
   if(/арт|граффити|мурал/.test(s))return'art';return'ruin'}
 
-/* ===== Обложки (только локально, в базу не отправляются) ===== */
+/* ===== Обложки ===== */
 const covers=new Map();
 function cover(seed,kind){
   const key=seed+'|'+kind;if(covers.has(key))return covers.get(key);
@@ -768,14 +831,38 @@ const photoOf=p=>realPhotos(p)[0]||cover(p.name||'место',kindOf(p.tags));
 /* ===== Состояние ===== */
 const EP='https://fra.cloud.appwrite.io/v1',PID='6af75290002021ce6c30',DB='6af752b800204637c982',COL='6af754b70031b4620e57',BUCKET='6afb48200025d425c71b';
 const ADMIN='SmirnovKirill03@inbox.ry';
-const S={places:[],tab:'feed',q:'',city:'all',sort:'smart',limit:12,
+const S={places:[],tab:'feed',q:'',city:'all',sort:'smart',limit:9,
   user:jget('kg_user',null),likes:jget('kg_likes',{}),events:jget('kg_events',[]),seen:jget('kg_seen',{}),
   geo:jget('kg_geo',null),accounts:jget('kg_acc',{}),queue:jget('kg_queue',[]),about:null,remoteAcc:[],
-  editing:null,detail:null,openedAt:0,motion:jget('kg_motion',true),auto:jget('kg_auto',false),lastErr:''};
-let AW=null,V=0,listCache=null,listKey='',prof=null,profV=-1,animate=true,device='',opened=null,booted=false,profileTarget=null;
-const bump=()=>{V++;listCache=null;listKey=''};
+  editing:null,detail:null,openedAt:0,motion:jget('kg_motion',true),auto:jget('kg_auto',false),lastErr:'',modQ:''};
+let AW=null,V=0,listCache=null,listKey='',prof=null,profV=-1,animate=true,device='',opened=null,booted=false,profileTarget=null,lockTimer=null,profTimer=null;
+const bump=()=>{V++;listCache=null;listKey='';profV=-1};
 const find=id=>S.places.find(p=>p.id===id);
 const isAdmin=()=>!!(S.user&&S.user.is_admin);
+
+/* ===== Баны ===== */
+const DURS=[
+  {k:'hour',ms:36e5,t:'1 час',s:'60 минут'},
+  {k:'day',ms:864e5,t:'1 день',s:'24 часа'},
+  {k:'three',ms:2592e5,t:'3 дня',s:'72 часа'},
+  {k:'week',ms:6048e5,t:'Неделя',s:'7 дней'},
+  {k:'month',ms:2592e6,t:'Месяц',s:'30 дней'},
+  {k:'forever',ms:0,t:'Навсегда',s:'без срока'}
+];
+function banState(acc){
+  if(!acc)return{active:false};
+  const t=String(acc.ban_type||'none'),u=Number(acc.ban_until||0);
+  if(String(acc.is_banned)!=='true'||t==='none')return{active:false};
+  if(t==='forever'||u<=0)return{active:true,forever:true,until:0,type:t};
+  if(u>Date.now())return{active:true,forever:false,until:u,type:t};
+  return{active:false,expired:true,until:u,type:t};
+}
+function accOf(nick,id){
+  return S.remoteAcc.find(a=>(id&&a.$id===id)||(nick&&a.name===nick))
+    || (S.user&&S.user.id===id?S.user:null);
+}
+function myAcc(){return S.user?accOf(S.user.nickname,S.user.id):null}
+function myBan(){return banState(myAcc())}
 
 /* ===== Индекс и поиск ===== */
 const STOP=new Set('и в во не что он на я с со как а то все она так его но да ты к у же вы за бы по только ее мне было вот от меня еще нет о из ему теперь когда даже ну ли если уже или ни быть был него до опять уж вам ведь там потом себя ничего ей может они тут где есть надо ней для мы тебя их чем была сам чтоб без будто чего раз тоже себе под будет тогда кто этот того потому этого какой ним здесь этом один почти мой тем чтобы нее были куда зачем всех никогда можно при наконец два об другой хоть после над больше тот через эти нас про всего них какая много три эту моя хорошо свою этой перед иногда лучше чуть том нельзя такой им более всегда конечно всю между это очень'.split(' '));
@@ -805,8 +892,8 @@ function relevance(p,q){
     if(x.a.includes(w))best=Math.max(best,16);
     if(!best&&w.length>=4&&SYN[w])for(const s of SYN[w]){const t=stem(s);if(x.stems.has(t)||x.words.has(t)){best=34;break}}
     if(!best&&w.length>=4){const tol=w.length>=6?2:1;
-      for(const t of x.stems){if(t.length>=4&&lev(t,st)<=tol){best=tol===2?22:28;break}}
-      if(!best)for(const t of x.words){if(t.length>=4&&lev(t,st)<=tol){best=tol===2?18:22;break}}}
+      for(const t of x.stems){if(t.length>=4&&Math.abs(t.length-st.length)<=tol&&lev(t,st)<=tol){best=tol===2?22:28;break}}
+      if(!best)for(const t of x.words){if(t.length>=4&&Math.abs(t.length-st.length)<=tol&&lev(t,st)<=tol){best=tol===2?18:22;break}}}
     if(!best)return -1;total+=best}
   return total;
 }
@@ -921,6 +1008,10 @@ function emptyHTML(){
 function wireEmpty(){const r=$('#eReset'),a=$('#eAdd');
   if(r)r.onclick=()=>{S.q='';S.city='all';$('#q').value='';$('#fCity').value='all';$('#qX').classList.add('hide');bump();render()};
   if(a)a.onclick=openForm}
+function authorBtn(nick,id){
+  const acc=accOf(nick,id),bs=banState(acc);
+  return `<button class="who" data-author="${esc(nick||'')}|${esc(id||'')}">${IC('user','i i15')}<span>${esc(nick||'Аноним')}</span>${bs.active?`<i class="bn">${IC('ban','i i15')}</i>`:''}</button>`;
+}
 function cardHTML(it,i,q,smart,anim){
   const p=it.p,liked=!!S.likes[p.id];
   const own=isAdmin()||(S.user&&p.author_id===S.user.id);
@@ -931,13 +1022,13 @@ function cardHTML(it,i,q,smart,anim){
     <button class="exp" data-exp="${esc(p.id)}">${IC('chev','i i17')}</button></div>
     <div class="bars hide" id="bars-${esc(p.id)}">${Object.keys(WT).map(k=>
       `<div class="bar"><span>${NAME[k]}</span><span class="tr"><span class="fi" style="width:${Math.round(it.f[k]*100)}%;background:${HUE[k]}"></span></span><span class="pc">${Math.round(it.f[k]*100)}</span></div>`).join('')}</div>`:'';
-  return `<article class="card glass shine${anim?' in':''}" data-id="${esc(p.id)}"${anim?` style="animation-delay:${Math.min(i*32,260)}ms"`:''}>
+  return `<article class="card glass shine${anim?' in':''}" data-id="${esc(p.id)}"${anim?` style="animation-delay:${Math.min(i*32,240)}ms"`:''}>
     <div class="shot"><img src="${esc(photoOf(p))}" alt="${esc(p.name)}" loading="lazy" decoding="async">
       <div class="top"><span class="loc${pend?' pend':''}">${IC(pend?'cloud':'pin','i i15')}${esc(pend?'Не отправлено':p.city)}</span>
         <button class="heart${liked?' on':''}" data-like="${esc(p.id)}">${IC('heart','i'+(liked?' fill':''))}</button></div></div>
     <div class="cbody">${match}
       <h3>${mark(p.name,q)}</h3>
-      <div class="byline"><button class="who" data-author="${esc(p.author||'')}|${esc(p.author_id||'')}">${IC('user','i i15')}<span>${esc(p.author||'Аноним')}</span></button><span>·</span><span>${ago(p.createdAt||Date.now())}</span></div>
+      <div class="byline">${authorBtn(p.author,p.author_id)}<span>·</span><span>${ago(p.createdAt||Date.now())}</span></div>
       ${tags?`<div class="tags">${tags}</div>`:''}
       <p class="blurb">${mark(p.desc||'',q)}</p>
       <div class="cfoot">
@@ -959,6 +1050,21 @@ function counts(){
   $('#sFav').textContent=fav;$('#nFeed').textContent=S.places.length;$('#nRec').textContent=S.places.length;
   $('#nNew').textContent=S.places.filter(p=>Date.now()-(p.createdAt||0)<14*864e5).length;$('#nFav').textContent=fav;
 }
+function patchLike(id){
+  const p=find(id);if(!p)return;
+  const liked=!!S.likes[id];
+  $$('[data-like="'+CSS.escape(id)+'"]').forEach(b=>{
+    b.classList.toggle('on',liked);
+    b.innerHTML=b.classList.contains('heart')?IC('heart','i'+(liked?' fill':'')):IC('heart','i i17'+(liked?' fill':''))+'<span>'+Number(p.likes)+'</span>';
+  });
+  counts();
+}
+function patchComments(id){
+  const p=find(id);if(!p)return;
+  $$('[data-open="'+CSS.escape(id)+'"]').forEach(b=>{
+    if(b.classList.contains('act'))b.innerHTML=IC('msg','i i17')+'<span>'+(p.comments||[]).length+'</span>';
+  });
+}
 function toast(msg,type='ok',undo){
   const el=document.createElement('div');el.className='toast';
   const c=type==='err'?'var(--danger)':type==='warn'?'var(--warn)':'var(--ok)';
@@ -974,14 +1080,43 @@ function open(sel){const ov=$(sel);if(!ov)return;if(opened&&opened!==ov)close('#
   ov.classList.add('open');document.body.classList.add('locked');opened=ov;SFX.open();
   if(ov.id==='sOv'){paintLog();paintMod()}}
 function close(sel){const ov=typeof sel==='string'?$(sel):sel;if(!ov)return;
-  ov.classList.remove('open');if(opened===ov){opened=null;document.body.classList.remove('locked')}SFX.close()}
+  ov.classList.remove('open');if(opened===ov){opened=null;document.body.classList.remove('locked')}SFX.close();
+  if(ov.id==='pOv'&&profTimer){clearInterval(profTimer);profTimer=null}}
 $$('.ov').forEach(o=>o.addEventListener('mousedown',e=>{if(e.target===o)o.id==='dOv'?closeDetail():close(o)}));
 document.addEventListener('keydown',e=>{
+  if($('#lock').classList.contains('on'))return;
   if(e.key==='Escape'&&opened){opened.id==='dOv'?closeDetail():close(opened);return}
   if(device!=='desktop'||opened)return;
   const t=(e.target.tagName||'').toLowerCase();if(t==='input'||t==='textarea'||t==='select')return;
   if(e.key==='/'){e.preventDefault();$('#q').focus()}
   const m={'1':'feed','2':'rec','3':'new','4':'fav'};if(m[e.key])setTab(m[e.key])});
+
+/* ===== Экран блокировки ===== */
+function enforceBan(){
+  const bs=myBan(),lock=$('#lock');
+  if(!bs.active){
+    if(lock.classList.contains('on')){lock.classList.remove('on');document.body.classList.remove('locked');toast('Срок блокировки истёк — доступ восстановлен','ok')}
+    if(lockTimer){clearInterval(lockTimer);lockTimer=null}
+    return;
+  }
+  if(opened)close(opened);
+  lock.classList.add('on');document.body.classList.add('locked');
+  $('#lockWho').textContent=(S.user?S.user.nickname:'Аккаунт')+' — доступ ограничен модератором.';
+  const tick=()=>{
+    const b=myBan();
+    if(!b.active){enforceBan();return}
+    if(b.forever){$('#lockClock').textContent='Навсегда';$('#lockUntil').textContent='Срок не ограничен. Обратитесь к администрации.'}
+    else{$('#lockClock').textContent=leftStr(b.until-Date.now());$('#lockUntil').textContent='До '+dt(b.until)}
+  };
+  tick();
+  if(!lockTimer)lockTimer=setInterval(tick,1000);
+}
+$('#lockOut').onclick=()=>{
+  S.user=null;localStorage.removeItem('kg_user');userUI();
+  $('#lock').classList.remove('on');document.body.classList.remove('locked');
+  if(lockTimer){clearInterval(lockTimer);lockTimer=null}
+  render();toast('Вы вышли из заблокированного аккаунта','warn');
+};
 
 /* ===== Карточка места ===== */
 function openDetail(id){
@@ -990,7 +1125,7 @@ function openDetail(id){
   $('#dTitle').textContent=p.name;
   const pend=S.queue.some(o=>o.id===id);
   $('#dMeta').innerHTML=`<span class="loc${pend?' pend':''}" style="position:static">${IC(pend?'cloud':'pin','i i15')}${esc(pend?'Не отправлено':p.city)}</span>
-    <button class="xs" style="width:auto;padding:0 6px" data-author="${esc(p.author||'')}|${esc(p.author_id||'')}">${esc(p.author||'Аноним')}</button><span>·</span>
+    ${authorBtn(p.author,p.author_id)}<span>·</span>
     <span>${new Date(p.createdAt||Date.now()).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'})}</span>`;
   $('#dTags').innerHTML=p._.tags.map(t=>`<button class="tg" data-tag="${esc(t)}">#${esc(t)}</button>`).join('');
   $('#dText').textContent=p.desc||'';
@@ -1015,8 +1150,9 @@ function paintCmts(p){
   $('#dCmts').innerHTML=cs.length?cs.map((c,i)=>{
     const m=String(c).match(/^([^:]{1,32}):\s*([\s\S]*)$/);
     const nick=m?m[1]:'';
+    const acc=nick?accOf(nick,null):null;
     const can=isAdmin()||(S.user&&(p.author_id===S.user.id||(nick&&nick===S.user.nickname)));
-    return `<div class="cm"><span>${m?`<b>${esc(m[1])}</b>: ${esc(m[2])}`:esc(c)}</span>
+    return `<div class="cm"><div class="bd">${m?authorBtn(nick,acc?acc.$id:'')+': '+esc(m[2]):esc(c)}</div>
       ${can?`<button class="xs" data-delc="${i}">${IC('trash','i i15')}</button>`:''}</div>`}).join('')
     :'<span class="hint">Комментариев пока нет — будьте первым.</span>';
 }
@@ -1044,22 +1180,19 @@ function save(){jset('kg_places',S.places.map(strip));jset('kg_likes',S.likes);
 function initAW(){try{
   if(typeof Appwrite==='undefined'){log('Appwrite SDK не загрузился — локальный режим','warn');return}
   const c=new Appwrite.Client().setEndpoint(EP).setProject(PID);
-  AW={db:new Appwrite.Databases(c),st:new Appwrite.Storage(c),ID:Appwrite.ID,Q:Appwrite.Query,
-      P:Appwrite.Permission,R:Appwrite.Role};
+  AW={db:new Appwrite.Databases(c),st:new Appwrite.Storage(c),ID:Appwrite.ID,Q:Appwrite.Query,P:Appwrite.Permission,R:Appwrite.Role};
   log('Подключение к базе готово','ok');
 }catch(e){AW=null;log('База недоступна: '+e.message,'warn')}}
-function pubPerms(){
-  if(!AW||!AW.P||!AW.R)return undefined;
-  try{return [AW.P.read(AW.R.any()),AW.P.update(AW.R.any()),AW.P.delete(AW.R.any())]}catch(e){return undefined}
-}
+function pubPerms(){if(!AW||!AW.P||!AW.R)return undefined;
+  try{return[AW.P.read(AW.R.any()),AW.P.update(AW.R.any()),AW.P.delete(AW.R.any())]}catch(e){return undefined}}
 const fromDoc=d=>idx({...d,id:d.$id,comments:Array.isArray(d.comments)?d.comments:[],tags:Array.isArray(d.tags)?d.tags:[],
   photos:Array.isArray(d.photos)?d.photos:(d.photos?[d.photos]:[]),likes:+(d.likes||0),
   createdAt:new Date(d.$createdAt||Date.now()).getTime()});
 async function fetchAllDocs(){
   let out=[],cursor=null;
   for(let page=0;page<25;page++){
-    let r;
     const base=cursor?[AW.Q.limit(100),AW.Q.cursorAfter(cursor)]:[AW.Q.limit(100)];
+    let r;
     try{r=await AW.db.listDocuments(DB,COL,base.concat([AW.Q.orderDesc('$createdAt')]))}
     catch(e){r=await AW.db.listDocuments(DB,COL,base)}
     out=out.concat(r.documents);
@@ -1076,11 +1209,12 @@ async function pull(quiet){
     const ab=docs.find(d=>d.city==='SYSTEM_ABOUT');if(ab)S.about=ab;
     const places=docs.filter(d=>d.city!=='USER_ACCOUNT'&&d.city!=='SYSTEM_ABOUT').map(fromDoc);
     const localIds=new Set(S.queue.filter(o=>o.type==='create').map(o=>o.id));
-    const local=S.places.filter(p=>localIds.has(p.id));
-    S.places=places.concat(local);
+    S.places=places.concat(S.places.filter(p=>localIds.has(p.id)));
     S.lastErr='';$('#bOffline').classList.add('hide');
-    bump();save();log('Загружено мест: '+places.length+' из '+docs.length+' документов','ok');
+    bump();save();enforceBan();
+    log('Загружено мест: '+places.length+' · аккаунтов: '+S.remoteAcc.length,'ok');
     if(!quiet)toast('Атлас обновлён','ok');
+    if(opened&&opened.id==='sOv')paintMod();
     return true;
   }catch(e){S.lastErr=e.message;log('Загрузка: '+e.message,'err');$('#bOffline').classList.remove('hide');return false}
 }
@@ -1099,10 +1233,8 @@ async function flush(){
   for(const op of S.queue.slice()){
     try{
       const real=!op.id.startsWith('local-');
-      if(op.type==='create'){
-        const d=await AW.db.createDocument(DB,COL,AW.ID.unique(),op.data,pubPerms());
-        const i=S.places.findIndex(p=>p.id===op.id);if(i>=0)S.places[i]=fromDoc(d);
-      }
+      if(op.type==='create'){const d=await AW.db.createDocument(DB,COL,AW.ID.unique(),op.data,pubPerms());
+        const i=S.places.findIndex(p=>p.id===op.id);if(i>=0)S.places[i]=fromDoc(d)}
       else if(op.type==='update'&&real)await AW.db.updateDocument(DB,COL,op.id,op.data);
       else if(op.type==='delete'&&real)await AW.db.deleteDocument(DB,COL,op.id);
       S.queue=S.queue.filter(x=>x!==op);n++;
@@ -1116,22 +1248,27 @@ async function flush(){
 $('#bRetry').onclick=()=>flush();
 
 /* ===== Действия ===== */
-function accOf(nick,id){return S.remoteAcc.find(a=>(id&&a.$id===id)||a.name===nick)}
-function bannedNow(){if(!S.user)return false;const a=accOf(S.user.nickname,S.user.id);return !!(a&&String(a.is_banned)==='true')}
 function needUser(){if(S.user)return true;toast('Войдите, чтобы публиковать. Избранное доступно без входа','warn');open('#uOv');userView('login');return false}
-function guardWrite(){if(!needUser())return false;if(bannedNow()){toast('Аккаунт заблокирован модератором','err');SFX.bad();return false}return true}
+function guardWrite(){
+  if(!needUser())return false;
+  const bs=myBan();
+  if(bs.active){enforceBan();SFX.ban();return false}
+  return true;
+}
 function like(id){
   const p=find(id);if(!p)return;
   const on=!S.likes[id];let n=+p.likes;
   if(on){S.likes[id]=Date.now();n++;S.events.push({type:'like',id,ts:Date.now()});SFX.love()}
   else{delete S.likes[id];n=Math.max(0,n-1);S.events.push({type:'unlike',id,ts:Date.now()})}
-  p.likes=String(n);bump();save();render();
+  p.likes=String(n);bump();save();
+  if(S.tab==='fav')render();else patchLike(id);
   if(on)toast('Профиль обучен: '+(p._.tags.slice(0,3).map(t=>'#'+t).join(' ')||p.name),'ok');
-  if(S.detail===id){const b=$('#dActs .act.love');if(b){b.classList.toggle('on',on);b.innerHTML=IC('heart','i i17'+(on?' fill':''))+`<span>${n}</span>`}}
   push(id,{likes:String(n)});
 }
 function learnTag(t){if(!t)return;S.events.push({type:'tag',tag:t,ts:Date.now()});
-  if(S.events.length>200)S.events=S.events.slice(-200);bump();save();SFX.ok();toast('Интерес «#'+t+'» усилен','ok');render()}
+  if(S.events.length>200)S.events=S.events.slice(-200);
+  bump();save();SFX.ok();toast('Интерес «#'+t+'» усилен','ok');
+  if(S.tab==='rec')render();else paintTaste()}
 function addComment(id){
   if(!guardWrite())return;
   const inp=$('#dCmtIn'),text=inp.value.trim();if(!text)return;
@@ -1140,7 +1277,7 @@ function addComment(id){
   p.comments=(p.comments||[]).concat(S.user.nickname+': '+polishText(text));
   inp.value='';inp.classList.remove('bad');$('#wCmt').classList.add('hide');
   paintCmts(p);S.events.push({type:'comment',id,ts:Date.now()});
-  bump();save();render();SFX.ok();push(id,{comments:p.comments});
+  bump();save();patchComments(id);SFX.ok();push(id,{comments:p.comments});
 }
 function delComment(id,i){
   const p=find(id);if(!p)return;
@@ -1148,8 +1285,8 @@ function delComment(id,i){
   const can=isAdmin()||(S.user&&(p.author_id===S.user.id||(nick&&nick===S.user.nickname)));
   if(!can){toast('Можно удалять только свои комментарии','err');return}
   const rm=p.comments[i];p.comments=p.comments.filter((_,k)=>k!==i);
-  paintCmts(p);bump();save();render();push(id,{comments:p.comments});
-  toast('Комментарий удалён','warn',()=>{p.comments.splice(i,0,rm);paintCmts(p);save();push(id,{comments:p.comments})});
+  paintCmts(p);bump();save();patchComments(id);push(id,{comments:p.comments});
+  toast('Комментарий удалён','warn',()=>{p.comments.splice(i,0,rm);paintCmts(p);save();patchComments(id);push(id,{comments:p.comments})});
 }
 function delPlace(id){
   const p=find(id);if(!p)return;
@@ -1162,7 +1299,7 @@ function delPlace(id){
   toast('«'+p.name+'» удалено','warn',()=>{S.places.splice(Math.min(i,S.places.length),0,p);S.queue=S.queue.filter(o=>!(o.type==='delete'&&o.id===id));bump();save();render();toast('Место возвращено','ok')});
 }
 
-/* ===== Форма ===== */
+/* ===== Форма места ===== */
 function openForm(){$('#form').classList.remove('hide');
   $('#bForm').innerHTML=IC('x')+'<span>'+(S.editing?'Отменить правку':'Свернуть')+'</span>';
   $('#fName').focus();$('#form').scrollIntoView({block:'center',behavior:S.motion?'smooth':'auto'})}
@@ -1195,8 +1332,7 @@ $('#bSave').onclick=()=>{
   const rc=$('#fCoord').value.trim(),xy=rc?parseCoords(rc):null;
   if(rc&&!xy){toast('Координаты неверные. Пример: 56.1463, 47.2481','err');return}
   const tags=tagsRaw.split(',').map(t=>norm(t).slice(0,24)).filter(Boolean).slice(0,8);
-  const link=$('#fPhoto').value.trim();
-  const ex=S.editing?find(S.editing):null;
+  const link=$('#fPhoto').value.trim(),ex=S.editing?find(S.editing):null;
   const photos=link&&/^https?:\/\//i.test(link)?[link]:(ex?realPhotos(ex):[]);
   const data={name,desc,city,tags,coords:xy?xy[0]+', '+xy[1]:'',photos};
   if(ex){Object.assign(ex,data);idx(ex);bump();save();render();closeForm();push(ex.id,data);toast('Место обновлено','ok');SFX.ok();return}
@@ -1231,7 +1367,7 @@ $('#fFile').addEventListener('change',async function(){
   }catch(e){face.innerHTML=IC('ban')+'Ошибка фото';toast('Фото: '+e.message,'err');this.value=''}
 });
 
-/* ===== Профиль и модерация ===== */
+/* ===== Аккаунты ===== */
 function userView(m){$('#uLogin').classList.toggle('hide',m!=='login');$('#uReg').classList.toggle('hide',m!=='reg');$('#uIn').classList.toggle('hide',m!=='in')}
 function userUI(){const a=$('#bUser');
   if(S.user){a.classList.remove('guest');a.textContent=(S.user.nickname||'?')[0].toUpperCase();a.title=S.user.nickname}
@@ -1239,90 +1375,169 @@ function userUI(){const a=$('#bUser');
 $('#bUser').onclick=()=>{open('#uOv');
   if(S.user){userView('in');
     $('#uGreet').innerHTML=(isAdmin()?IC('crown','i i21'):'')+esc('Привет, '+S.user.nickname);
-    const mine=S.places.filter(p=>p.author_id===S.user.id);
-    $('#uStats').textContent=`Ваших мест: ${mine.length} · собрано лайков: ${mine.reduce((s,p)=>s+ +p.likes,0)}`+(bannedNow()?' · аккаунт заблокирован':'');
+    const mine=S.places.filter(p=>p.author_id===S.user.id),bs=myBan();
+    $('#uStats').textContent=`Ваших мест: ${mine.length} · лайков: ${mine.reduce((s,p)=>s+ +p.likes,0)}`+
+      (bs.active?(bs.forever?' · заблокирован навсегда':' · блокировка ещё '+leftStr(bs.until-Date.now())):'');
   }else userView('login')};
-$('#toReg').onclick=()=>userView('reg');$('#toLogin').onclick=()=>userView('login');
+$('#toReg').onclick=()=>{userView('reg');checkNickLive()};
+$('#toLogin').onclick=()=>userView('login');
 $('#uX').onclick=$('#uClose').onclick=()=>close('#uOv');
-$('#rNick').addEventListener('input',e=>{const hit=findProfanity(e.target.value);
-  e.target.classList.toggle('bad',!!hit);const w=$('#wNick');w.classList.toggle('hide',!hit);
-  if(hit)w.innerHTML=IC('shield','i i15')+'Модератор: ник содержит нецензурную лексику'});
+function nickTaken(nick){
+  const k=nickKey(nick);
+  if(!k)return false;
+  if(S.remoteAcc.some(a=>nickKey(a.name)===k))return true;
+  return Object.keys(S.accounts).some(n=>nickKey(n)===k);
+}
+function passTaken(pass,exceptNick){
+  if(!pass)return false;
+  const k=nickKey(exceptNick||'');
+  if(S.remoteAcc.some(a=>String(a.desc)===pass&&nickKey(a.name)!==k))return true;
+  return Object.entries(S.accounts).some(([n,a])=>a.pass===pass&&nickKey(n)!==k);
+}
+function checkNickLive(){
+  const nick=$('#rNick').value.trim(),w=$('#wNick'),ok=$('#okNick'),inp=$('#rNick');
+  const prof=findProfanity(nick);
+  let msg='';
+  if(prof)msg='Модератор: ник содержит нецензурную лексику';
+  else if(nick&&nick.length<3)msg='Ник должен быть не короче 3 символов';
+  else if(nick&&nickTaken(nick))msg='Такой ник уже занят — придумайте другой';
+  inp.classList.toggle('bad',!!msg);
+  w.classList.toggle('hide',!msg);if(msg)w.innerHTML=IC('shield','i i15')+msg;
+  const free=!msg&&nick.length>=3;
+  ok.classList.toggle('hide',!free);if(free)ok.innerHTML=IC('check','i i15')+'Ник свободен';
+}
+$('#rNick').addEventListener('input',checkNickLive);
 $('#bLogin').onclick=async()=>{
   const nick=$('#lNick').value.trim(),pass=$('#lPass').value;
   if(!nick||!pass){toast('Введите ник и пароль','warn');return}
   if(pass===ADMIN){S.user={nickname:nick||'Админ',is_admin:true,id:'admin'};jset('kg_user',S.user);
-    userUI();close('#uOv');render();toast('Режим администратора включён','ok');return}
-  try{let acc=null;
-    if(AW&&navigator.onLine){const docs=await fetchAllDocs();S.remoteAcc=docs.filter(d=>d.city==='USER_ACCOUNT');
-      const d=S.remoteAcc.find(x=>x.name===nick);
-      if(d)acc={nickname:d.name,id:d.$id,is_admin:false,pass:d.desc}}
-    if(!acc&&S.accounts[nick])acc=Object.assign({nickname:nick},S.accounts[nick]);
-    if(!acc){toast('Пользователь не найден','err');return}
-    if(acc.pass!==pass){toast('Неверный пароль','err');return}
-    delete acc.pass;S.user=acc;jset('kg_user',acc);userUI();close('#uOv');render();
-    if(bannedNow())toast('Аккаунт заблокирован, публиковать нельзя','warn');else toast('С возвращением, '+nick,'ok');
+    userUI();close('#uOv');bump();render();toast('Режим администратора включён','ok');return}
+  try{
+    if(AW&&navigator.onLine){const docs=await fetchAllDocs();S.remoteAcc=docs.filter(d=>d.city==='USER_ACCOUNT')}
+    let acc=S.remoteAcc.find(x=>nickKey(x.name)===nickKey(nick));
+    let local=null;
+    if(!acc){const key=Object.keys(S.accounts).find(n=>nickKey(n)===nickKey(nick));
+      if(key)local=Object.assign({nickname:key},S.accounts[key])}
+    if(!acc&&!local){toast('Пользователь не найден','err');return}
+    const realPass=acc?acc.desc:local.pass;
+    if(String(realPass)!==pass){toast('Неверный пароль','err');return}
+    const bs=banState(acc);
+    S.user=acc?{nickname:acc.name,id:acc.$id,is_admin:false}:{nickname:local.nickname,id:local.id,is_admin:false};
+    jset('kg_user',S.user);userUI();close('#uOv');bump();render();
+    if(bs.active){
+      SFX.ban();enforceBan();
+      toast(bs.forever?'Аккаунт заблокирован навсегда':'Блокировка ещё '+leftStr(bs.until-Date.now()),'err');
+    }else toast('С возвращением, '+S.user.nickname,'ok');
   }catch(e){toast('Ошибка входа: '+e.message,'err')}};
 $('#bReg').onclick=async()=>{
-  const nick=$('#rNick').value.trim(),pass=$('#rPass').value;
-  if(!nick||!pass){toast('Заполните оба поля','warn');return}
-  if(pass.length<4){toast('Пароль минимум 4 символа','warn');return}
+  const nick=$('#rNick').value.trim(),pass=$('#rPass').value,pass2=$('#rPass2').value;
+  if(!nick||!pass||!pass2){toast('Заполните все три поля','warn');return}
+  if(nick.length<3){toast('Ник не короче 3 символов','err');return}
+  if(nick.length>24){toast('Ник не длиннее 24 символов','err');return}
   if(!guardText([['ник',nick,$('#rNick'),$('#wNick')]]))return;
-  try{let id='local-u-'+uid();
-    if(AW&&navigator.onLine){const docs=await fetchAllDocs();S.remoteAcc=docs.filter(d=>d.city==='USER_ACCOUNT');
-      if(S.remoteAcc.some(x=>x.name===nick)){toast('Ник занят','err');return}
+  if(pass.length<6){toast('Пароль минимум 6 символов','err');return}
+  if(pass!==pass2){toast('Пароли не совпадают','err');$('#rPass2').classList.add('bad');return}
+  $('#rPass2').classList.remove('bad');
+  if(nickKey(pass)===nickKey(nick)){toast('Пароль не должен совпадать с ником','err');return}
+  try{
+    if(AW&&navigator.onLine){const docs=await fetchAllDocs();S.remoteAcc=docs.filter(d=>d.city==='USER_ACCOUNT')}
+    if(nickTaken(nick)){toast('Такой ник уже занят','err');checkNickLive();return}
+    if(passTaken(pass,nick)){toast('Этот пароль уже используется другим аккаунтом. Придумайте свой.','err');$('#rPass').classList.add('bad');return}
+    $('#rPass').classList.remove('bad');
+    let id='local-u-'+uid();
+    if(AW&&navigator.onLine){
       const d=await AW.db.createDocument(DB,COL,AW.ID.unique(),
         {name:nick,desc:pass,city:'USER_ACCOUNT',is_banned:'false',ban_type:'none',ban_until:'0'},pubPerms());
       id=d.$id;S.remoteAcc.push(d);
-    }else if(S.accounts[nick]){toast('Ник занят локально','err');return}
+    }
     S.accounts[nick]={id,pass};jset('kg_acc',S.accounts);
     S.user={nickname:nick,id,is_admin:false};jset('kg_user',S.user);
-    userUI();close('#uOv');render();toast('Аккаунт создан','ok');
+    userUI();close('#uOv');bump();render();toast('Аккаунт создан','ok');
+    ['rNick','rPass','rPass2'].forEach(i=>$('#'+i).value='');
   }catch(e){toast('Ошибка регистрации: '+e.message,'err')}};
-$('#bLogout').onclick=()=>{S.user=null;localStorage.removeItem('kg_user');userUI();close('#uOv');render();toast('Вы вышли из профиля','warn')};
+$('#bLogout').onclick=()=>{S.user=null;localStorage.removeItem('kg_user');userUI();close('#uOv');bump();render();toast('Вы вышли из профиля','warn')};
 
+/* ===== Меню пользователя и баны ===== */
 function openAuthor(nick,id){
-  if(!nick)return;profileTarget={nick,id};
-  $('#pName').textContent=nick;
-  const mine=S.places.filter(p=>p.author===nick||p.author_id===id);
+  if(!nick)return;
   const acc=accOf(nick,id);
-  const isBan=!!(acc&&String(acc.is_banned)==='true');
-  $('#pInfo').textContent=`Мест в атласе: ${mine.length} · лайков: ${mine.reduce((s,p)=>s+ +p.likes,0)}`+(isBan?' · заблокирован':'');
+  profileTarget={nick,id:acc?acc.$id:id,acc};
+  $('#pName').textContent=nick;
+  const mine=S.places.filter(p=>p.author===nick||(id&&p.author_id===id));
+  const cm=S.places.reduce((s,p)=>s+(p.comments||[]).filter(c=>String(c).startsWith(nick+':')).length,0);
+  $('#pInfo').textContent=`Мест: ${mine.length} · комментариев: ${cm} · лайков: ${mine.reduce((s,p)=>s+ +p.likes,0)}`;
   const canMod=isAdmin()&&acc&&nick!==(S.user&&S.user.nickname);
   $('#pMod').classList.toggle('hide',!canMod);
-  $('#pBan').classList.toggle('hide',isBan);
-  $('#pUnban').classList.toggle('hide',!isBan);
+  $('#pDurs').innerHTML=DURS.map(d=>`<button class="dur${d.k==='forever'?' forever':''}" data-dur="${d.k}">${d.t}<small>${d.s}</small></button>`).join('');
+  paintProfileBan();
   open('#pOv');
+  if(profTimer)clearInterval(profTimer);
+  profTimer=setInterval(paintProfileBan,1000);
+}
+function paintProfileBan(){
+  if(!profileTarget)return;
+  const acc=accOf(profileTarget.nick,profileTarget.id)||profileTarget.acc;
+  const bs=banState(acc),box=$('#pBanBox');
+  box.classList.toggle('hide',!bs.active);
+  $('#pUnban').classList.toggle('hide',!(isAdmin()&&acc&&bs.active));
+  if(bs.active){
+    $('#pBanTitle').textContent=bs.forever?'Заблокирован навсегда':'Заблокирован';
+    $('#pBanClock').textContent=bs.forever?'∞':leftStr(bs.until-Date.now());
+    $('#pBanUntil').textContent=bs.forever?'Снять может только администратор':'Освободится '+dt(bs.until);
+  }
 }
 $('#pX').onclick=$('#pClose').onclick=()=>close('#pOv');
-async function setBan(flag){
+$('#pDurs').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-dur]');if(!b)return;
+  const d=DURS.find(x=>x.k===b.dataset.dur);if(!d)return;
+  await applyBan(d);
+});
+$('#pUnban').onclick=()=>applyBan(null);
+async function applyBan(dur){
   if(!isAdmin()||!profileTarget)return;
   const acc=accOf(profileTarget.nick,profileTarget.id);
-  if(!acc){toast('Аккаунт не найден в базе','err');return}
+  if(!acc||!acc.$id||String(acc.$id).startsWith('local-')){toast('Аккаунт не найден в базе','err');return}
+  const patch=dur
+    ?{is_banned:'true',ban_type:dur.k,ban_until:String(dur.ms?Date.now()+dur.ms:0)}
+    :{is_banned:'false',ban_type:'none',ban_until:'0'};
   try{
-    await AW.db.updateDocument(DB,COL,acc.$id,{is_banned:flag?'true':'false'});
-    acc.is_banned=flag?'true':'false';
-    log((flag?'Блокировка: ':'Разблокировка: ')+acc.name,'warn');
-    toast(flag?acc.name+' заблокирован':acc.name+' разблокирован',flag?'warn':'ok');
-    close('#pOv');paintMod();
-  }catch(e){toast('Не удалось: '+e.message,'err')}
+    await AW.db.updateDocument(DB,COL,acc.$id,patch);
+    Object.assign(acc,patch);
+    if(S.user&&S.user.id===acc.$id)enforceBan();
+    log((dur?'Бан '+dur.t+': ':'Разбан: ')+acc.name,dur?'warn':'ok');
+    toast(dur?acc.name+' заблокирован · '+dur.t:acc.name+' разблокирован',dur?'warn':'ok');
+    if(dur)SFX.ban();else SFX.ok();
+    paintProfileBan();paintMod();bump();
+    if(S.detail)paintCmts(find(S.detail)||{comments:[]});
+    render();
+  }catch(e){toast('Не удалось: '+e.message,'err');log('Бан не сохранён: '+e.message,'err')}
 }
-$('#pBan').onclick=()=>setBan(true);
-$('#pUnban').onclick=()=>setBan(false);
 function paintMod(){
   const block=$('#modBlock');block.classList.toggle('hide',!isAdmin());
   if(!isAdmin())return;
-  const list=S.remoteAcc.length?S.remoteAcc:Object.entries(S.accounts).map(([n,a])=>({$id:a.id,name:n,is_banned:'false'}));
-  $('#modList').innerHTML=list.length?list.map(a=>{
-    const ban=String(a.is_banned)==='true';
-    return `<div class="urow">${IC(ban?'ban':'user','i i17')}<span class="nm">${esc(a.name)}</span>
-      ${ban?'<span class="st">заблокирован</span>':''}
-      <button class="btn sm ${ban?'':'warn'}" data-mod="${esc(a.$id)}|${esc(a.name)}|${ban?'0':'1'}"><span>${ban?'Разбан':'Бан'}</span></button></div>`;
-  }).join(''):'<span class="hint">Пользователей пока нет.</span>';
+  const q=nickKey(S.modQ);
+  let list=S.remoteAcc.slice();
+  if(!list.length)list=Object.entries(S.accounts).map(([n,a])=>({$id:a.id,name:n,is_banned:'false'}));
+  list.sort((a,b)=>{
+    const ba=banState(a).active?0:1,bb=banState(b).active?0:1;
+    return ba-bb||String(a.name).localeCompare(String(b.name),'ru');
+  });
+  const shown=q?list.filter(a=>nickKey(a.name).includes(q)):list;
+  $('#modQX').classList.toggle('hide',!S.modQ);
+  $('#modList').innerHTML=shown.length?shown.map(a=>{
+    const bs=banState(a);
+    const st=bs.active?(bs.forever?'навсегда':leftStr(bs.until-Date.now())):'';
+    return `<div class="urow">${IC(bs.active?'ban':'user','i i17')}
+      <button class="nm" data-author="${esc(a.name)}|${esc(a.$id)}">${esc(a.name)}</button>
+      ${bs.active?`<span class="st">${esc(st)}</span>`:''}
+      <button class="btn xsm ${bs.active?'':'warn'}" data-quick="${esc(a.$id)}|${esc(a.name)}"><span>${bs.active?'Снять':'Бан'}</span></button></div>`;
+  }).join(''):`<span class="hint">${q?'Никого не найдено по запросу «'+esc(S.modQ)+'»':'Пользователей пока нет.'}</span>`;
 }
-$('#modList').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-mod]');if(!b)return;
-  const [id,name,flag]=b.dataset.mod.split('|');
-  profileTarget={nick:name,id};await setBan(flag==='1');
+$('#modQ').addEventListener('input',e=>{S.modQ=e.target.value;paintMod()});
+$('#modQX').onclick=()=>{S.modQ='';$('#modQ').value='';paintMod()};
+$('#modList').addEventListener('click',e=>{
+  const q=e.target.closest('[data-quick]');
+  if(q){const[id,name]=q.dataset.quick.split('|');openAuthor(name,id)}
 });
 
 /* ===== О проекте ===== */
@@ -1330,11 +1545,13 @@ const ABOUT=`Атлас неочевидных мест по всей Росси
 
 География — вся страна: от Чебоксар и Марий Эл до Питера, Казани, Урала, Сибири, Юга и Дальнего Востока. Выберите город в фильтре — лента и поиск сузятся до него.
 
-Умный поиск приводит слова к общей форме, поэтому «заброшки», «заброшенный» и «заброшка» дают одинаковый результат. Он подставляет синонимы — крыша и руфинг, туннель и штольня, лес и бор — и прощает опечатку в одну-две буквы.
+Умный поиск приводит слова к общей форме, поэтому «заброшки», «заброшенный» и «заброшка» дают одинаковый результат. Он подставляет синонимы и прощает опечатку в одну-две буквы.
 
-Модератор проверяет названия, описания, теги, ники и комментарии. Нецензурная лексика блокируется, в том числе написанная с пропусками, звёздочками, цифрами или латиницей. Города и текст автоматически приводятся к аккуратному виду.
+Модератор проверяет названия, описания, теги, ники и комментарии. Нецензурная лексика блокируется, в том числе с пропусками, звёздочками, цифрами и латиницей. Города и текст приводятся к аккуратному виду автоматически.
 
-Каждое новое место отправляется на сервер с открытыми правами чтения, чтобы его видели все. Если сервер отклонил запись, место помечается как «Не отправлено», а точная причина показывается сверху и в журнале настроек.
+Блокировки работают по настоящему времени: час, день, три дня, неделя, месяц или навсегда. Пока срок не истёк, человек не может войти и публиковать — экран показывает обратный отсчёт. Нажатие на имя автора в карточке или в комментарии открывает его меню, а в настройках есть поиск людей по нику.
+
+Повторные ники и одинаковые пароли у разных аккаунтов запрещены.
 
 Автор: Кирилл
 Создано с помощью: KVN & DeepSeek
@@ -1402,6 +1619,8 @@ function startAuto(){stopAuto();autoTimer=setInterval(async()=>{
   if(!navigator.onLine||!S.auto)return;if(await pull(true)){await flush();render()}},120000);log('Автообновление включено','ok')}
 function stopAuto(){if(autoTimer){clearInterval(autoTimer);autoTimer=null}}
 setInterval(()=>{if(navigator.onLine&&S.queue.length)flush()},60000);
+setInterval(()=>{if(S.user)enforceBan()},20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.user)enforceBan()});
 
 /* ===== Карта ===== */
 let map=null,pins=null,egg=false;
@@ -1413,7 +1632,7 @@ function openMap(focus){
       const withXY=S.places.filter(p=>p._.xy);
       $('#mFall').innerHTML=`<h3 style="font-family:Manrope;font-weight:700;margin-bottom:10px">Карта недоступна без сети</h3>
         <p class="hint" style="margin-bottom:14px">Библиотека карт не загрузилась. Координаты можно скопировать в навигатор.</p>`+
-        (withXY.length?withXY.map(p=>`<div class="cm"><span><b>${esc(p.name)}</b><br><small style="color:var(--tx3)">${esc(p.coords)}</small></span>
+        (withXY.length?withXY.map(p=>`<div class="cm"><div class="bd"><b>${esc(p.name)}</b><br><small style="color:var(--tx3)">${esc(p.coords)}</small></div>
           <button class="btn sm" data-copy="${esc(p.coords)}">${IC('copy','i i15')}</button></div>`).join(''):'<p class="hint">Мест с координатами пока нет.</p>');
       log('Карта недоступна — показан список координат','warn');return}
     $('#map').style.display='';$('#mFall').style.display='none';
@@ -1444,6 +1663,7 @@ $('#mGeo').onclick=locate;
 
 /* ===== Делегирование ===== */
 document.addEventListener('click',e=>{
+  if($('#lock').classList.contains('on')&&!e.target.closest('#lockOut'))return;
   const t=e.target;
   const au=t.closest('[data-author]');if(au){e.stopPropagation();const[n,i]=au.dataset.author.split('|');openAuthor(n,i);return}
   const tg=t.closest('[data-tag]');if(tg){e.stopPropagation();learnTag(tg.dataset.tag);return}
@@ -1466,7 +1686,7 @@ document.addEventListener('click',e=>{
 
 /* ===== Управление ===== */
 function setTab(tab){
-  S.tab=tab;S.limit=12;animate=true;S.sort=tab==='new'?'new':'smart';$('#fSort').value=S.sort;
+  S.tab=tab;S.limit=9;animate=true;S.sort=tab==='new'?'new':'smart';$('#fSort').value=S.sort;
   $$('#tabs .tab').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));
   $$('#dock button').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));
   bump();render();window.scrollTo({top:0,behavior:S.motion?'smooth':'auto'});
@@ -1475,11 +1695,11 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)se
 $('#dock').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)setTab(b.dataset.tab)});
 let qT=null;
 $('#q').addEventListener('input',e=>{clearTimeout(qT);const v=e.target.value;
-  $('#qX').classList.toggle('hide',!v);qT=setTimeout(()=>{S.q=v.trim();S.limit=12;bump();render()},200)});
+  $('#qX').classList.toggle('hide',!v);qT=setTimeout(()=>{S.q=v.trim();S.limit=9;bump();render()},200)});
 $('#qX').onclick=()=>{S.q='';$('#q').value='';$('#qX').classList.add('hide');bump();render()};
-$('#fCity').onchange=e=>{S.city=e.target.value;S.limit=12;bump();render()};
-$('#fSort').onchange=e=>{S.sort=e.target.value;S.limit=12;animate=true;bump();render()};
-$('#bMore').onclick=()=>{S.limit+=12;render()};
+$('#fCity').onchange=e=>{S.city=e.target.value;S.limit=9;bump();render()};
+$('#fSort').onchange=e=>{S.sort=e.target.value;S.limit=9;animate=true;bump();render()};
+$('#bMore').onclick=()=>{S.limit+=9;render()};
 $('#tasteReset').onclick=()=>{S.events=[];S.likes={};S.seen={};prof=null;bump();save();render();toast('Профиль интересов сброшен','warn')};
 
 function detect(){const w=window.innerWidth,coarse=matchMedia('(pointer:coarse)').matches,noHover=matchMedia('(hover:none)').matches;
@@ -1522,7 +1742,7 @@ function boot(){
   $('#bOffline').classList.toggle('hide',navigator.onLine);
   $('#bLoading').classList.remove('hide');
   render();initAW();
-  const finish=()=>{if(booted)return;booted=true;$('#bLoading').classList.add('hide');animate=true;render()};
+  const finish=()=>{if(booted)return;booted=true;$('#bLoading').classList.add('hide');animate=true;render();enforceBan()};
   if(navigator.onLine){
     $('#grid').innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';
     pull(true).then(()=>{finish();flush()}).catch(finish);
@@ -1536,4 +1756,4 @@ window.addEventListener('load',()=>{if(!AW)initAW();applyDevice()});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
-</html>
+                                                                                                                                    </html>
