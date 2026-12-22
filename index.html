@@ -23,7 +23,41 @@
   <meta name="yandex-verification" content="7631dcc440cbea26" />
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Крутые места — атлас России</title>
+<title> <div class="modal" id="disclaimerModal">
+  <div class="modal-content">
+    <h2>⚠️ Предупреждение о рисках</h2>
+    <p>Информация на сайте предназначена только для ознакомительного использования. Описания мест, маршрутов и метки на карте могут быть неточными, устаревшими или неполными.</p>
+    <p><strong>Посещение заброшенных объектов сопряжено с риском для жизни и здоровья, а также может нарушать законодательство РФ.</strong> Пользователь самостоятельно принимает решение и несёт полную ответственность за последствия.</p>
+    <p>Владелец сайта не является организатором поездок и не несёт ответственности за действия пользователей.</p>
+    <p><strong>Данное предупреждение не освобождает от ответственности, установленной законодательством РФ.</strong></p>
+
+    <label class="consent-checkbox">
+      <input type="checkbox" id="consentCheck">
+      <span>Я ознакомлен(а) с политикой сайта и принимаю условия</span>
+    </label>
+
+    <button id="acceptBtn" disabled>Войти на сайт</button>
+    <a href="/privacy.html" target="_blank">Политика конфиденциальности</a>
+  </div>
+</div>
+
+<script>
+  const check = document.getElementById('consentCheck');
+  const btn = document.getElementById('acceptBtn');
+
+  check.addEventListener('change', () => {
+    btn.disabled = !check.checked;
+  });
+
+  btn.addEventListener('click', () => {
+    localStorage.setItem('consentAccepted', 'true');
+    document.getElementById('disclaimerModal').style.display = 'none';
+  });
+
+  if (localStorage.getItem('consentAccepted') === 'true') {
+    document.getElementById('disclaimerModal').style.display = 'none';
+  }
+</script><title>
 <meta name="theme-color" content="#f2efe9">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.png">
